@@ -58,6 +58,10 @@ MemFiddle
 - Image: /m/memfiddle/memfiddle.png
 - /m/memfiddle/index.html
 
+Mini Gallery
+- Image: /m/minigallery/icons/icon.png
+- /m/minigallery/index.html
+
 PCEImage Editor
 - Image: /m/pceimage/koffing-code.png
 - /m/pceimage/index.html

@@ -1,0 +1,13 @@
+Title: Memalign Mini App Gallery
+Date: 11/30/2026
+Tags: Programming, Games, Parenting
+
+[Image:/m/minigallery/icons/icon.png]
+
+As a follow-up to [Link:/p/poop-app.html]Poop App[/Link] and [Link:/m/memfiddle/index.html]MemFiddle[/Link], I wanted a place to share the low-quality yet interesting mini apps I made with quick LLM prompts. These aren't good enough to be top-level projects, so they need a dedicated space.
+
+My solution: [Link:/m/minigallery/index.html]Memalign Mini App Gallery[/Link].
+
+The gallery is a PWA with offline support. This is particularly useful to me because I've enjoyed making educational mini games with my son in the lead-up to an airplane ride. He generally has limited screen time with one exception: long trips. On our most recent multi-hour flight, he was engaged and happy to practice his counting, dice reading, and letter tracing with these mini apps.
+
+My workflow: prompt ChatGPT (usually from my phone), copy and paste into MemFiddle for testing, iterate with a little back-and-forth, then copy the project into the mini app gallery, do some minor polish using Google Antigravity CLI (just the free tier), and deploy.
