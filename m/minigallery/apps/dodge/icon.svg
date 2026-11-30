@@ -17,19 +17,11 @@
       <stop offset="50%" stop-color="#ff7a45"/>
       <stop offset="100%" stop-color="#b94a30"/>
     </linearGradient>
-
-    <filter id="planeShadow" x="-30%" y="-30%" width="160%" height="160%">
-      <feDropShadow dx="0" dy="16" stdDeviation="16" flood-color="#000000" flood-opacity="0.45"/>
-    </filter>
-
-    <filter id="glowObs" x="-20%" y="-20%" width="140%" height="140%">
-      <feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="#ff6030" flood-opacity="0.4"/>
-    </filter>
   </defs>
 
   <!-- Sky Background -->
-  <rect width="512" height="512" rx="40" fill="url(#skyBg)"/>
-  <rect width="512" height="512" rx="40" fill="url(#horizonGlow)"/>
+  <rect width="512" height="512" fill="url(#skyBg)"/>
+  <rect width="512" height="512" fill="url(#horizonGlow)"/>
 
   <!-- Background Stars -->
   <circle cx="80" cy="90" r="3" fill="#ffffff" opacity="0.8"/>
@@ -48,12 +40,16 @@
 
   <!-- Incoming Obstacles being dodged -->
   <!-- Obstacle 1 (Distant Left) -->
-  <g transform="translate(140, 160)" filter="url(#glowObs)">
+  <g transform="translate(140, 160)">
+    <!-- Vector Glow Halo -->
+    <rect x="-38" y="-21" width="76" height="42" rx="8" fill="rgba(255, 96, 48, 0.35)"/>
     <rect x="-35" y="-18" width="70" height="36" rx="6" fill="url(#obsGrad)" stroke="#ffc09b" stroke-width="2"/>
   </g>
 
   <!-- Obstacle 2 (Mid Right) -->
-  <g transform="translate(380, 240)" filter="url(#glowObs)">
+  <g transform="translate(380, 240)">
+    <!-- Vector Glow Halo -->
+    <rect x="-59" y="-32" width="118" height="64" rx="10" fill="rgba(255, 96, 48, 0.35)"/>
     <rect x="-55" y="-28" width="110" height="56" rx="8" fill="url(#obsGrad)" stroke="#ffc09b" stroke-width="3"/>
   </g>
 
@@ -64,9 +60,24 @@
   <ellipse cx="276" cy="435" rx="4" ry="16" fill="#ffffff" opacity="0.95"/>
 
   <!-- Supersonic Airplane (Centered, banking slightly right to dodge) -->
-  <g transform="translate(256, 310) rotate(8)" filter="url(#planeShadow)">
+  <g transform="translate(256, 310) rotate(8)">
+    <!-- Vector Drop Shadow -->
+    <path d="
+      M 0 -96
+      L 25 -24
+      L 88 9
+      L 82 39
+      L 19 22
+      L 0 89
+      L -19 22
+      L -82 39
+      L -88 9
+      L -25 -24
+      Z"
+      fill="rgba(0, 0, 0, 0.45)"
+    />
+
     <!-- Main Plane Body (Polygon matched to game) -->
-    <!-- Size ~ 110 -->
     <path d="
       M 0 -110
       L 25 -38

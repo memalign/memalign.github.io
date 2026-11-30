@@ -4,12 +4,9 @@
       <stop offset="0%" stop-color="#9ceaf0"/>
       <stop offset="100%" stop-color="#168bb2"/>
     </linearGradient>
-    <filter id="fishShadow" x="-20%" y="-20%" width="140%" height="140%">
-      <feDropShadow dx="0" dy="16" stdDeviation="16" flood-color="#075b78" flood-opacity="0.28"/>
-    </filter>
   </defs>
 
-  <rect width="512" height="512" rx="40" fill="url(#oceanBg)"/>
+  <rect width="512" height="512" fill="url(#oceanBg)"/>
 
   <!-- Bubbles -->
   <circle cx="100" cy="140" r="16" fill="#ffffff" opacity="0.35"/>
@@ -24,8 +21,15 @@
   </g>
 
   <!-- Big Swimming Fish (from game artwork) -->
-  <g transform="translate(256, 270) scale(3.2)" filter="url(#fishShadow)">
+  <g transform="translate(256, 270) scale(3.2)">
     <g transform="translate(-60, -40)">
+      <!-- Vector Fish Drop Shadow -->
+      <g transform="translate(0, 5)">
+        <path d="M29 40 C8 13 4 13 5 40 C4 67 10 67 29 40Z" fill="rgba(7, 91, 120, 0.28)"/>
+        <ellipse cx="62" cy="40" rx="38" ry="25" fill="rgba(7, 91, 120, 0.28)"/>
+        <path d="M53 17 Q65 -2 78 18 M53 63 Q66 81 79 62" fill="rgba(7, 91, 120, 0.28)"/>
+      </g>
+
       <!-- Tail fin -->
       <path d="M29 40 C8 13 4 13 5 40 C4 67 10 67 29 40Z"
         fill="#ff8a55" stroke="#d65c3c" stroke-width="3"/>

@@ -7,42 +7,90 @@
     <title>Airplane Dodge</title>
     <link rel="stylesheet" href="style.css">
 
+
+
+
+
 <style>
-.gallery-back-link {
+:root {
+  --gallery-nav-height: 32px;
+}
+.gallery-nav-bar {
   position: fixed;
-  top: 12px;
-  left: 12px;
-  z-index: 9999;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 5px 12px;
-  background: rgba(255, 255, 255, 0.88);
-  border: 1px solid rgba(0, 0, 0, 0.15);
-  border-radius: 20px;
-  color: #333333;
-  text-decoration: none;
-  font-family: system-ui, -apple-system, sans-serif;
-  font-size: 13px;
-  font-weight: 600;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--gallery-nav-height);
+  background: rgba(255, 255, 255, 0.96);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  transition: transform 0.15s ease, background 0.15s ease;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  z-index: 999999;
+  box-sizing: border-box;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   user-select: none;
   -webkit-user-select: none;
 }
-.gallery-back-link:hover {
-  background: #ffffff;
-  color: #000000;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+.gallery-nav-bar a.gallery-back-link {
+  color: #3b5998;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.gallery-nav-bar a.gallery-back-link:hover {
+  text-decoration: underline;
+}
+.gallery-nav-bar .gallery-nav-title {
+  font-size: 12px;
+  color: #777;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body {
+  padding-top: var(--gallery-nav-height) !important;
+  box-sizing: border-box !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  overflow: hidden !important;
+}
+/* Ensure full-screen app containers fit within the remaining viewport without scrolling */
+body > #game:not(.game),
+body > .app,
+body > main {
+  height: calc(100dvh - var(--gallery-nav-height)) !important;
+  max-height: calc(100dvh - var(--gallery-nav-height)) !important;
+  min-height: 0 !important;
+  box-sizing: border-box !important;
+}
+body > .game {
+  height: auto !important;
+  max-height: calc(100dvh - var(--gallery-nav-height) - 24px) !important;
+  min-height: 0 !important;
+  margin: auto !important;
+  box-sizing: border-box !important;
+}
+body > canvas,
+body > #world {
+  top: var(--gallery-nav-height) !important;
+  height: calc(100% - var(--gallery-nav-height)) !important;
 }
 </style>
 </head>
 <body>
-  <a href="../../index.html" class="gallery-back-link" title="Return to Gallery">← Gallery</a>
-    <div id="game">
+  <nav class="gallery-nav-bar" aria-label="Gallery Navigation">
+    <a href="../../index.html" class="gallery-back-link" title="Return to Mini App Gallery">← Gallery</a>
+    <span class="gallery-nav-title">Airplane Dodge</span>
+  </nav>
+  <div id="game">
         <canvas id="canvas"></canvas>
 
         <div id="hud">

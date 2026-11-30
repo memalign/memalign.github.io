@@ -42,17 +42,19 @@ let stars = [];
 
 function resize() {
     const dpr = window.devicePixelRatio || 1;
+    const gameElem = document.getElementById("game");
+    const rect = gameElem ? gameElem.getBoundingClientRect() : null;
 
-    canvas.width = window.innerWidth * dpr;
-    canvas.height = window.innerHeight * dpr;
+    width = rect ? rect.width : window.innerWidth;
+    height = rect ? rect.height : window.innerHeight;
 
-    canvas.style.width = window.innerWidth + "px";
-    canvas.style.height = window.innerHeight + "px";
+    canvas.width = width * dpr;
+    canvas.height = height * dpr;
+
+    canvas.style.width = width + "px";
+    canvas.style.height = height + "px";
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-    width = window.innerWidth;
-    height = window.innerHeight;
 
     player.width = Math.max(32, width * 0.09);
     player.height = player.width * 1.2;

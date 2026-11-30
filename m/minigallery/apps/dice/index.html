@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dice Detective!</title>
+<title>Dice</title>
 
 <style>
 * {
@@ -25,14 +25,17 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: clamp(6px, 2vh, 16px);
+  padding: 12px clamp(6px, 2vh, 16px);
+  padding-top: calc(var(--gallery-nav-height, 32px) + 12px) !important;
+  padding-bottom: 12px !important;
   color: #28304e;
 }
 
 .game {
   width: 100%;
   max-width: 550px;
-  max-height: 100%;
+  max-height: calc(100dvh - var(--gallery-nav-height, 32px) - 24px);
+  height: auto;
   background: white;
   border-radius: 24px;
   padding: clamp(10px, 2.5vh, 22px);
@@ -40,6 +43,7 @@ body {
   box-shadow: 0 12px 35px #52618a35;
   position: relative;
   overflow: hidden;
+  margin: auto;
 }
 
 h1 {
@@ -287,45 +291,93 @@ h1 {
 }
 </style>
 
+
+
+
+
 <style>
-.gallery-back-link {
+:root {
+  --gallery-nav-height: 32px;
+}
+.gallery-nav-bar {
   position: fixed;
-  top: 12px;
-  left: 12px;
-  z-index: 9999;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 5px 11px;
-  background: rgba(255, 255, 255, 0.9);
-  border: 1px solid rgba(0, 0, 0, 0.12);
-  border-radius: 18px;
-  color: #7454d6;
-  text-decoration: none;
-  font-family: 'Trebuchet MS', Arial, sans-serif;
-  font-size: 13px;
-  font-weight: 600;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--gallery-nav-height);
+  background: rgba(255, 255, 255, 0.96);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  transition: transform 0.15s ease, background 0.15s ease;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  z-index: 999999;
+  box-sizing: border-box;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   user-select: none;
   -webkit-user-select: none;
 }
-.gallery-back-link:hover {
-  background: #ffffff;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+.gallery-nav-bar a.gallery-back-link {
+  color: #3b5998;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.gallery-nav-bar a.gallery-back-link:hover {
+  text-decoration: underline;
+}
+.gallery-nav-bar .gallery-nav-title {
+  font-size: 12px;
+  color: #777;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body {
+  padding-top: var(--gallery-nav-height) !important;
+  box-sizing: border-box !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  overflow: hidden !important;
+}
+/* Ensure full-screen app containers fit within the remaining viewport without scrolling */
+body > #game:not(.game),
+body > .app,
+body > main {
+  height: calc(100dvh - var(--gallery-nav-height)) !important;
+  max-height: calc(100dvh - var(--gallery-nav-height)) !important;
+  min-height: 0 !important;
+  box-sizing: border-box !important;
+}
+body > .game {
+  height: auto !important;
+  max-height: calc(100dvh - var(--gallery-nav-height) - 24px) !important;
+  min-height: 0 !important;
+  margin: auto !important;
+  box-sizing: border-box !important;
+}
+body > canvas,
+body > #world {
+  top: var(--gallery-nav-height) !important;
+  height: calc(100% - var(--gallery-nav-height)) !important;
 }
 </style>
 </head>
 
 <body>
-  <a href="../../index.html" class="gallery-back-link" title="Return to Gallery">← Gallery</a>
+  <nav class="gallery-nav-bar" aria-label="Gallery Navigation">
+    <a href="../../index.html" class="gallery-back-link" title="Return to Mini App Gallery">← Gallery</a>
+    <span class="gallery-nav-title">Dice</span>
+  </nav>
+  <div class="game" id="game">
 
-<div class="game" id="game">
-
-  <h1>🎲 Dice Detective!</h1>
+  <h1>🎲 Dice</h1>
   <div class="subtitle">Add up the dots on both dice!</div>
 
   <div class="score">

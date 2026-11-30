@@ -11,8 +11,8 @@
     </radialGradient>
   </defs>
 
-  <rect width="512" height="512" rx="40" fill="url(#sky)"/>
-  <rect width="512" height="512" rx="40" fill="url(#sun)"/>
+  <rect width="512" height="512" fill="url(#sky)"/>
+  <rect width="512" height="512" fill="url(#sun)"/>
 
   <!-- Soft landscape in background -->
   <ellipse cx="80" cy="512" rx="310" ry="100" fill="rgba(100,135,101,0.2)"/>

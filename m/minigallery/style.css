@@ -98,12 +98,6 @@ td {
 #projects-grid-entry {
   display: flex;
   flex-direction: column;
-  transition: transform 0.15s ease, opacity 0.15s ease;
-}
-
-.projects-grid-entry:hover,
-#projects-grid-entry:hover {
-  transform: translateY(-2px);
 }
 
 .projects-grid-entry a {
@@ -117,31 +111,21 @@ td {
   color: #3b5998;
 }
 
-/* https://stackoverflow.com/a/55966300 */
 .rect-img-container {
+  width: 100%;
+  aspect-ratio: 1 / 1;
   position: relative;
-}
-
-.rect-img-container::after {
-  content: "";
-  display: block;
-  padding-bottom: 100%;
+  border-radius: 6px;
+  overflow: hidden;
+  background: transparent;
 }
 
 .rect-img-container img {
-  position: absolute;
-  top: 0;
-  left: 0;
+  display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
   border-radius: 6px;
   border: 0;
-  transition: transform 0.2s ease;
-}
-
-.projects-grid-entry:hover .rect-img-container img {
-  transform: scale(1.02);
 }
 
 .projects-grid-title,

@@ -4,16 +4,15 @@
       <stop offset="0%" stop-color="#fffef9"/>
       <stop offset="100%" stop-color="#fff2d4"/>
     </linearGradient>
-    <filter id="shadow" x="-10%" y="-10%" width="125%" height="125%">
-      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#a86000" flood-opacity="0.15"/>
-    </filter>
   </defs>
 
-  <rect width="512" height="512" rx="40" fill="url(#countBg)"/>
+  <rect width="512" height="512" fill="url(#countBg)"/>
 
   <!-- Fun counting elements (High-Res) -->
   <!-- Apple -->
-  <g transform="translate(145, 160)" filter="url(#shadow)">
+  <g transform="translate(145, 160)">
+    <!-- Vector Drop Shadow -->
+    <circle cx="0" cy="8" r="58" fill="rgba(168, 96, 0, 0.15)"/>
     <circle cx="0" cy="0" r="58" fill="#ef4444"/>
     <path d="M 0 -58 Q -10 -84 16 -94" fill="none" stroke="#78350f" stroke-width="8" stroke-linecap="round"/>
     <ellipse cx="16" cy="-74" rx="18" ry="11" fill="#22c55e" transform="rotate(-22 16 -74)"/>
@@ -22,12 +21,16 @@
   </g>
 
   <!-- Star -->
-  <g transform="translate(365, 165)" filter="url(#shadow)">
+  <g transform="translate(365, 165)">
+    <!-- Vector Drop Shadow -->
+    <polygon points="0,-50 16,-10 58,-7 26,24 36,63 0,39 -36,63 -26,24 -58,-7 -16,-10" fill="rgba(168, 96, 0, 0.15)"/>
     <polygon points="0,-58 16,-18 58,-15 26,16 36,55 0,31 -36,55 -26,16 -58,-15 -16,-18" fill="#fbbf24"/>
   </g>
 
   <!-- Number 1 2 3 in fun bubble banner -->
-  <g transform="translate(256, 360)" filter="url(#shadow)">
+  <g transform="translate(256, 360)">
+    <!-- Vector Drop Shadow -->
+    <rect x="-170" y="-52" width="340" height="120" rx="36" fill="rgba(168, 96, 0, 0.15)"/>
     <rect x="-170" y="-60" width="340" height="120" rx="36" fill="#64c9e8"/>
     <!-- 3D Bevel edge -->
     <rect x="-170" y="-52" width="340" height="120" rx="36" fill="none" stroke="#3b9fbe" stroke-width="8"/>
