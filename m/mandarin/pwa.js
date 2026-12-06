@@ -110,7 +110,7 @@ function createStartupImage(imgURL, bgColor) {
 }
 
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js?v=64b3dd0913a0840c690ccc4733807dbe')
+  navigator.serviceWorker.register('sw.js?v=3175c418a6c174f167d6228f7e55a454')
   .then((reg) => {
     // registration worked
   }).catch((error) => {
