@@ -126,6 +126,7 @@ const data = {
       { word: "枕头", pinyin: "Zhěntou", imageURL: "img/pillow.png", english: "Pillow" },
       { word: "床", pinyin: "Chuáng", image: "🛏️", english: "Bed" },
       { word: "窗户", pinyin: "Chuānghù", image: "🪟", english: "Window" },
+      { word: "闹钟", pinyin: "Nàozhōng", image: "⏰🔔", english: "Alarm clock", immersiveChineseLevel: "S5", immersiveChineseVocabId: 784 },
       { word: "被子", pinyin: "Bèizi", imageURL: "img/blanket.png", english: "Blanket" },
       { word: "门", pinyin: "Mén", image: "🚪", english: "Door" },
       { word: "钥匙", pinyin: "Yàoshi", image: "🔑", english: "Keys" },
@@ -216,12 +217,15 @@ const data = {
       { word: "早饭", pinyin: "Zǎofàn", imageURL: "img/breakfast.png", english: "Breakfast", immersiveChineseLevel: "137", immersiveChineseVocabId: 706 },
       { word: "零食", pinyin: "Língshí", imageURL: "img/snack.png", english: "Snack" },
 			{ word: "起床", pinyin: "Qǐchuáng", imageURL: "img/wakeup.png", english: "Wake up" },
+      { word: "醒来", pinyin: "Xǐnglái", image: "NONE", english: "Wake up (alt)", immersiveChineseLevel: "S5", immersiveChineseVocabId: 785 },
 			{ word: "上班", pinyin: "Shàngbān", imageURL: "img/gotowork.png", english: "Go to work" },
 			{ word: "下班", pinyin: "Xiàbān", imageURL: "img/finishwork.png", english: "Finish work" },
       { word: "上下班", pinyin: "Shàng-xiàbān", image: "🏢🚙🚗🏠", english: "Rush hour (to and from work)", immersiveChineseLevel: "49", immersiveChineseVocabId: 725 },
+      { word: "放假", pinyin: "Fàngjià", imageURL: "img/dayoff.png", english: "Have a holiday, have the day off", immersiveChineseLevel: "S5", immersiveChineseVocabId: 792 },
       { word: "面试", pinyin: "Miànshì", imageURL: "img/interview.png", english: "Interview", immersiveChineseLevel: "118", immersiveChineseVocabId: 618 },
       { word: "工资", pinyin: "Gōngzī", imageURL: "img/salary.png", english: "Salary", immersiveChineseLevel: "78", immersiveChineseVocabId: 382 },
       { word: "公司", pinyin: "Gōngsī", image: "𝕏", english: "Company/Office building of a company", immersiveChineseLevel: "79", immersiveChineseVocabId: 389 },
+      { word: "罚", pinyin: "Fá", imageURL: "img/fine.png", english: "Fine, penalize", immersiveChineseLevel: "S5", immersiveChineseVocabId: 782 },
       { word: "机会", pinyin: "Jīhuì", image: "NONE", english: "Opportunity, chance", immersiveChineseLevel: "151", immersiveChineseVocabId: 1046 },
       { word: "上课", pinyin: "Shàngkè", imageURL: "img/class.png", english: "Attend class" },
       { word: "上学", pinyin: "Shàngxué", image: "NONE", english: "Go to school", immersiveChineseLevel: "28", immersiveChineseVocabId: 142 },
@@ -290,7 +294,9 @@ const data = {
       { word: "耐心", pinyin: "Nàixīn", image: "NONE", english: "Patient; patience", immersiveChineseLevel: "108", immersiveChineseVocabId: 534 },
       { word: "困", pinyin: "Kùn", imageURL: "img/sleepy.png", english: "Sleepy" },
       { word: "醒了", pinyin: "Xǐng le", imageURL: "img/awake.png", english: "Awake" },
+      { word: "清醒", pinyin: "Qīngxǐng", image: "NONE", english: "Sober, clear headed, wide awake", immersiveChineseLevel: "S4", immersiveChineseVocabId: 774 },
       { word: "高兴", pinyin: "Gāoxìng", image: "NONE", english: "Happy, pleased", immersiveChineseLevel: "53", immersiveChineseVocabId: 249 },
+      { word: "尴尬", pinyin: "Gāngà", image: "🙈", english: "Embarrassed, awkward; embarrassing", immersiveChineseLevel: "S5", immersiveChineseVocabId: 793 },
     ]
   },
   numbers: {
@@ -398,6 +404,7 @@ const data = {
 
       // Holidays/Special days
       { word: "圣诞节", pinyin: "Shèngdàn jié", imageURL: "img/christmas.png", english: "Christmas" },
+      { word: "端午节", pinyin: "Duānwǔjié", image: "🐉🛶🎊", english: "Dragon Boat Festival", immersiveChineseLevel: "S5", immersiveChineseVocabId: 791 },
       { word: "生日", pinyin: "Shēngrì", imageURL: "img/birthday.png", english: "Birthday", immersiveChineseLevel: "111", immersiveChineseVocabId: 587 },
     ],
   },
@@ -572,6 +579,7 @@ const data = {
       { word: "经典", pinyin: "Jīngdiǎn", image: "NONE", english: "Classic", immersiveChineseLevel: "S2", immersiveChineseVocabId: 737 },
       { word: "有用", pinyin: "Yǒuyòng", image: "NONE", english: "Useful", immersiveChineseLevel: "S3", immersiveChineseVocabId: 756 },
       { word: "满", pinyin: "Mǎn", imageURL: "img/full.png", english: "Full", immersiveChineseLevel: "S3", immersiveChineseVocabId: 758 },
+      { word: "醉", pinyin: "Zuì", imageURL: "img/drunk.png", english: "Drunk, intoxicated", immersiveChineseLevel: "S4", immersiveChineseVocabId: 770 },
     ]
   },
   locationDirection: {
@@ -680,6 +688,8 @@ const data = {
       { word: "鬼", pinyin: "Guǐ", image: "👻", english: "Ghost" },
       { word: "先生", pinyin: "Xiānsheng", image: "NONE", english: "Sir, Mr.", immersiveChineseLevel: "114", immersiveChineseVocabId: 602 },
       { word: "帅哥", pinyin: "Shuàigē", image: "NONE", english: "Handsome guy", immersiveChineseLevel: "128", immersiveChineseVocabId: 665 },
+      { word: "胖子", pinyin: "Pàngzi", image: "NONE", english: "Fatty (derogatory), fat person", immersiveChineseLevel: "S4", immersiveChineseVocabId: 769 },
+      { word: "保安", pinyin: "Bǎo&#039;ān", imageURL: "img/securityguard.png", english: "Security guard", immersiveChineseLevel: "S5", immersiveChineseVocabId: 789 },
     ]
   },
   places: {
@@ -991,6 +1001,10 @@ const data = {
       { word: "租", pinyin: "Zū", imageURL: "img/rent.png", english: "Rent, hire", immersiveChineseLevel: "157", immersiveChineseVocabId: 1072 },
       { word: "伤害", pinyin: "Shānghài", image: "NONE", english: "Hurt", immersiveChineseLevel: "S1", immersiveChineseVocabId: 733 },
       { word: "关注", pinyin: "Guānzhù", imageURL: "img/payattention.png", english: "Pay attention to, focus on", immersiveChineseLevel: "S1", immersiveChineseVocabId: 736 },
+      { word: "喝醉", pinyin: "Hēzuì", imageURL: "img/getdrunk.png", english: "Get drunk", immersiveChineseLevel: "S4", immersiveChineseVocabId: 770 },
+      { word: "倒", pinyin: "Dào", imageURL: "img/pour.png", english: "Pour", immersiveChineseLevel: "S4", immersiveChineseVocabId: 773 },
+      { word: "定", pinyin: "Dìng", image: "NONE", english: "Set", immersiveChineseLevel: "S5", immersiveChineseVocabId: 783 },
+      { word: "要求", pinyin: "Yāoqiú", imageURL: "img/request.png", english: "Request, require", immersiveChineseLevel: "S4", immersiveChineseVocabId: 775 },
     ]
   },
   nature: {
@@ -1463,6 +1477,9 @@ const data = {
       { word: "我想活得更久", pinyin: "Wǒ xiǎng huó de gèng jiǔ", image: "NONE", english: "I want to live longer", immersiveChineseLevel: "S1", immersiveChineseVocabId: 731 },
       { word: "关于", pinyin: "Guānyú", image: "NONE", english: "Regarding, about", immersiveChineseLevel: "S1", immersiveChineseVocabId: 730 },
       { word: "这个超市什么都有", pinyin: "Zhège chāoshì shénme dōu yǒu", image: "NONE", english: "This supermarket has everything", immersiveChineseLevel: "S3", immersiveChineseVocabId: 755 },
+      { word: "干杯", pinyin: "Gānbēi", imageURL: "img/toast.png", english: "Cheers, toast a drink", immersiveChineseLevel: "S4", immersiveChineseVocabId: 772 },
+      { word: "以上", pinyin: "Yǐshàng", image: "&gt;", english: "Over, higher than, above", immersiveChineseLevel: "S5", immersiveChineseVocabId: 781 },
+      { word: "你在干什么?", pinyin: "Nǐ zài gàn shénme?", image: "NONE", english: "What are you doing?", immersiveChineseLevel: "S5", immersiveChineseVocabId: 785 },
     ]
   },
   pronouns: {
