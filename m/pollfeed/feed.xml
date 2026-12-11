@@ -3,10 +3,38 @@
 <title>Diff Feed</title>
 <link rel="self" type="application/atom+xml" href="https://memalign.github.io/m/pollfeed/feed.xml" />
 <id>https://memalign.github.io/pollfeed/feed.xml</id>
-<updated>2026-10-25T15:00:01Z</updated>
+<updated>2026-12-11T16:00:01Z</updated>
 <rights>Copyright © 2024, memalign</rights>
 <icon>https://memalign.github.io/apple-touch-icon.png</icon>
 <logo>https://memalign.github.io/apple-touch-icon.png</logo>
+<entry>
+<title>asahi-net.or.jp at 12/11/26 08:00</title>
+<published>2026-12-11T16:00:01Z</published>
+<updated>2026-12-11T16:00:01Z</updated>
+<author>
+<name>memalign</name>
+<uri>https://memalign.github.io/index.html</uri>
+</author>
+<id>urn:md5:3e1e0df51430412f6106873c2eca353e</id>
+<link href="https://www.asahi-net.or.jp/~cs8k-cyu/index.html"/>
+<content type="html" xml:base="https://www.asahi-net.or.jp/~cs8k-cyu/" xml:lang="en"><![CDATA[
+<img src="https://github.com/abagames/agentic-gamedev-games/raw/main/docs/dawn-line/screenshot.gif"><br />
+<a href="https://abagames.itch.io/dawn-line">https://abagames.itch.io/dawn-line</a><br />
+<img src="https://github.com/abagames/agentic-gamedev-games/raw/main/docs/ember-hawk/screenshot.gif"><br />
+<a href="https://abagames.itch.io/ember-hawk">https://abagames.itch.io/ember-hawk</a><br />
+<img src="https://github.com/abagames/agentic-gamedev-games/raw/main/docs/swath/screenshot.gif"><br />
+<a href="https://abagames.itch.io/swath">https://abagames.itch.io/swath</a><br />
+<img src="https://github.com/abagames/crisp-game-lib-12-games/raw/main/docs/volt-keeper/screenshot.gif"><br />
+<a href="https://abagames.github.io/crisp-game-lib-12-games/volt-keeper/">https://abagames.github.io/crisp-game-lib-12-games/volt-keeper/</a><br />
+<img src="https://github.com/abagames/crisp-game-lib-12-games/raw/main/docs/comet-slash/screenshot.gif"><br />
+<a href="https://abagames.github.io/crisp-game-lib-12-games/comet-slash/">https://abagames.github.io/crisp-game-lib-12-games/comet-slash/</a><br />
+<img src="https://github.com/abagames/crisp-game-lib-12-games/raw/main/docs/chain-drift/screenshot.gif"><br />
+<a href="https://abagames.github.io/crisp-game-lib-12-games/chain-drift/">https://abagames.github.io/crisp-game-lib-12-games/chain-drift/</a><br />
+
+]]>
+</content>
+</entry>
+
 <entry>
 <title>asahi-net.or.jp at 10/25/26 08:00</title>
 <published>2026-10-25T15:00:01Z</published>
