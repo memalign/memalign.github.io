@@ -4,7 +4,7 @@ Tags: Leisure
 
 [Image:/m/book.svg]
 
-Updated 3/13/2026
+Updated 12/18/2026
 
 I know some people who are always reading a book. I’m not an avid book reader like them.
 
@@ -12,7 +12,7 @@ I enjoy reading, though. When reading, I get attached to the characters and the 
 
 I try to pick books that will be fun to read while also sticking with me for years to come.
 
-In some ways, I treat TV, movies, and books similarly: I don’t always need to be consuming something and I try to pick meaningful ones. I like to think about what I watched/read for weeks or months before picking up something else.
+In some ways, I treat TV, movies, and books similarly: I don’t always need to be consuming something and I try to pick meaningful ones. I often like to think about what I watched/read for a while before picking something else up.
 
 Here’s a list of some books and short stories I’ve read. I’ll try to update this periodically.
 
@@ -96,14 +96,14 @@ Fiction:
 - Death of a Salesman by Arthur Miller
 
 - Dexter series by Jeff Lindsay
-  - Darkly Dreaming Dexter
-  - Dearly Devoted Dexter
-  - Dexter in the Dark
-  - Dexter by Design
-  - Dexter is Delicious
-  - Double Dexter
-  - Dexter's Final Cut
-  - Dexter Is Dead
+    - Darkly Dreaming Dexter
+    - Dearly Devoted Dexter
+    - Dexter in the Dark
+    - Dexter by Design
+    - Dexter is Delicious
+    - Double Dexter
+    - Dexter's Final Cut
+    - Dexter Is Dead
 
 - [Link:https://qntm.org/differenc]The Difference[/Link]
 
@@ -112,8 +112,8 @@ Fiction:
     - The Long Dark Tea-Time of the Soul
 
 - Dune series by Frank Herbert
-  - Dune
-  - Dune Messiah
+    - Dune
+    - Dune Messiah
 
 - [Link:http://www.galactanet.com/oneoff/theegg_mod.html]The Egg[/Link]
     - Wonderful short story by Andy Weir
@@ -126,10 +126,12 @@ Fiction:
 - Fahrenheit 451 by Ray Bradbury
 
 - Fated Fixation duology by H.C. Dolores
-  - Limerence
-  - Redamancy
+    - Limerence
+    - Redamancy
 
 - Fight Club by Chuck Palahniuk
+
+- The First Fifteen Lives of Harry August by Claire North
 
 - Foundation series by Isaac Asimov
     - Prelude to Foundation
@@ -247,7 +249,10 @@ Fiction:
 
 - Permutation City by Greg Egan
 
+- Problematic Summer Romance by Ali Hazelwood
+
 - Project Hail Mary by Andy Weir
+    - So good
 
 - [Link:https://qntm.org/ra]Ra[/Link] by qntm
 
@@ -257,9 +262,9 @@ Fiction:
     - One of my favorite books: fun, fast, thought-provoking
 
 - Silo series by Hugh Howey
-  - Wool
-  - Shift
-  - Dust
+    - Wool
+    - Shift
+    - Dust
 
 - Slaughterhouse-Five by Kurt Vonnegut
 
@@ -268,14 +273,14 @@ Fiction:
 - The Star by Arthur C. Clarke
 
 - Stories of Your Life and Others by Ted Chiang
-  - Tower of Babylon
-  - Understand
-  - Division by Zero
-  - Story of Your Life
-  - Seventy-Two Letters
-  - The Evolution of Human Science
-  - Hell Is the Absence of God
-  - Liking What You See: A Documentary
+    - Tower of Babylon
+    - Understand
+    - Division by Zero
+    - Story of Your Life
+    - Seventy-Two Letters
+    - The Evolution of Human Science
+    - Hell Is the Absence of God
+    - Liking What You See: A Documentary
 
 - The Terminal Experiment by Robert J. Sawyer
 
