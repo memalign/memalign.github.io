@@ -1,0 +1,545 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Paella Maker</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: system-ui, sans-serif;
+    background: #f5e9d3;
+    color: #493522;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+body {
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    padding:
+        max(8px, env(safe-area-inset-top))
+        max(12px, env(safe-area-inset-right))
+        max(8px, env(safe-area-inset-bottom))
+        max(12px, env(safe-area-inset-left));
+}
+
+header {
+    text-align: center;
+    flex-shrink: 0;
+    padding: 4px 0 8px;
+}
+
+h1 {
+    font-family: Georgia, serif;
+    font-size: clamp(23px, 5vw, 34px);
+    margin: 0;
+    color: #9a4924;
+}
+
+.subtitle {
+    font-size: 12px;
+    opacity: 0.7;
+    margin-top: 2px;
+}
+
+.pan-area {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 0 10px;
+}
+
+.pan {
+    position: relative;
+    width: min(100%, calc(100dvh - 310px));
+    max-width: 520px;
+    aspect-ratio: 1;
+    max-height: 100%;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle at 40% 35%, #77716a, #393633 72%, #211f1d 100%);
+    box-shadow:
+        0 8px 15px #60452e55,
+        inset 0 0 0 5px #a7a19a,
+        inset 0 0 0 10px #34312e,
+        inset 0 0 0 13px #77716a;
+    cursor: crosshair;
+    touch-action: manipulation;
+}
+
+.pan::before {
+    content: "";
+    position: absolute;
+    inset: 5%;
+    border-radius: 50%;
+    border: 2px solid #aaa39a;
+    opacity: 0.45;
+    pointer-events: none;
+}
+
+.pan::after {
+    content: "";
+    position: absolute;
+    inset: -4%;
+    border-radius: 50%;
+    border: 9px solid #aaa39a;
+    box-shadow: 0 3px 5px #0005;
+    pointer-events: none;
+}
+
+.pan-handle {
+    position: absolute;
+    width: 15%;
+    height: 9%;
+    background: linear-gradient(#77716a, #393633);
+    border: 3px solid #aaa39a;
+    border-radius: 12px;
+    top: 45.5%;
+    left: -13%;
+    box-shadow: 0 3px 5px #0004;
+    z-index: -1;
+}
+
+.pan-handle.right {
+    left: auto;
+    right: -13%;
+}
+
+.ingredients {
+    position: absolute;
+    inset: 12%;
+    border-radius: 50%;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.food {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    font-size: clamp(19px, 5.5vw, 34px);
+    line-height: 1;
+    white-space: nowrap;
+    filter: drop-shadow(1px 2px 1px #0005);
+}
+
+.pan-hint {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff55;
+    font-family: Georgia, serif;
+    font-style: italic;
+    font-size: clamp(14px, 3vw, 20px);
+    pointer-events: none;
+}
+
+.bottom {
+    flex-shrink: 0;
+    width: 100%;
+}
+
+.selection-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 7px;
+    font-size: 13px;
+}
+
+.selected-label {
+    font-weight: 600;
+}
+
+.clear-button {
+    border: none;
+    background: #a94b32;
+    color: white;
+    border-radius: 20px;
+    padding: 7px 16px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.categories {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 7px;
+}
+
+.category {
+    flex: 1;
+    min-width: 0;
+    padding: 7px 2px;
+    border: 1px solid #d3bea0;
+    border-radius: 8px;
+    background: #fff9ed;
+    color: #74543a;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.category.active {
+    background: #a94b32;
+    border-color: #a94b32;
+    color: white;
+}
+
+.food-grid {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 5px;
+    padding-bottom: 2px;
+}
+
+.food-button {
+    min-width: 0;
+    aspect-ratio: 1;
+    border: 2px solid transparent;
+    border-radius: 9px;
+    background: #fff9ed;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(21px, 6vw, 31px);
+    padding: 0;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.food-button.selected {
+    border-color: #a94b32;
+    background: #f8dcb8;
+    box-shadow: 0 0 0 1px #a94b32;
+}
+
+.instruction {
+    text-align: center;
+    font-size: 11px;
+    opacity: 0.65;
+    padding-top: 7px;
+}
+
+@media (max-height: 600px) {
+    header {
+        padding: 0 0 3px;
+    }
+
+    h1 {
+        font-size: 22px;
+    }
+
+    .subtitle {
+        display: none;
+    }
+
+    .pan-area {
+        padding: 2px 0 5px;
+    }
+
+    .pan {
+        width: min(100%, calc(100dvh - 235px));
+    }
+
+    .food-button {
+        font-size: 23px;
+    }
+
+    .instruction {
+        padding-top: 3px;
+    }
+}
+</style>
+
+<style>
+:root {
+  --gallery-nav-height: 32px;
+}
+.gallery-nav-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--gallery-nav-height);
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  z-index: 999999;
+  box-sizing: border-box;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.gallery-nav-bar a.gallery-back-link {
+  color: #3b5998;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.gallery-nav-bar a.gallery-back-link:hover {
+  text-decoration: underline;
+}
+.gallery-nav-bar .gallery-nav-title {
+  font-size: 12px;
+  color: #777;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body {
+  padding-top: var(--gallery-nav-height) !important;
+  box-sizing: border-box !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  overflow: hidden !important;
+}
+/* Ensure full-screen app containers fit within the remaining viewport without scrolling */
+body > #game:not(.game),
+body > .app,
+body > main {
+  height: calc(100dvh - var(--gallery-nav-height)) !important;
+  max-height: calc(100dvh - var(--gallery-nav-height)) !important;
+  min-height: 0 !important;
+  box-sizing: border-box !important;
+}
+body > .game {
+  height: auto !important;
+  max-height: calc(100dvh - var(--gallery-nav-height) - 24px) !important;
+  min-height: 0 !important;
+  margin: auto !important;
+  box-sizing: border-box !important;
+}
+body > canvas,
+body > #world {
+  top: var(--gallery-nav-height) !important;
+  height: calc(100% - var(--gallery-nav-height)) !important;
+}
+</style>
+</head>
+
+<body>
+  <nav class="gallery-nav-bar" aria-label="Gallery Navigation">
+    <a href="../../index.html" class="gallery-back-link" title="Return to Mini App Gallery">← Gallery</a>
+    <span class="gallery-nav-title">Paella Maker</span>
+  </nav>
+
+<header>
+    <h1>🥘 Paella Maker</h1>
+    <div class="subtitle">Create your own delicious paella!</div>
+</header>
+
+<main class="pan-area">
+    <div class="pan" id="pan">
+        <div class="pan-handle"></div>
+        <div class="pan-handle right"></div>
+        <div class="ingredients" id="ingredients"></div>
+        <div class="pan-hint" id="hint">Tap to add ingredients</div>
+    </div>
+</main>
+
+<section class="bottom">
+
+    <div class="selection-info">
+        <span class="selected-label" id="selectedLabel">
+            Selected: 🍚 Rice
+        </span>
+        <button class="clear-button" id="clearButton">
+            🗑 Clear pan
+        </button>
+    </div>
+
+    <div class="categories" id="categories">
+        <button class="category active" data-category="rice">Rice</button>
+        <button class="category" data-category="vegetables">Veggies</button>
+        <button class="category" data-category="meat">Meat</button>
+        <button class="category" data-category="seafood">Seafood</button>
+    </div>
+
+    <div class="food-grid" id="foodGrid"></div>
+
+    <div class="instruction">
+        Choose an ingredient, then tap the pan to add it!
+    </div>
+
+</section>
+
+<script>
+const foods = {
+    rice: [
+        { emoji: "🍚", name: "Rice" },
+        { emoji: "🌾", name: "Grain" },
+        { emoji: "🧂", name: "Salt" }
+    ],
+
+    vegetables: [
+        { emoji: "🫑", name: "Pepper" },
+        { emoji: "🧅", name: "Onion" },
+        { emoji: "🧄", name: "Garlic" },
+        { emoji: "🍅", name: "Tomato" },
+        { emoji: "🫛", name: "Peas" },
+        { emoji: "🥕", name: "Carrot" },
+        { emoji: "🌶️", name: "Chili" },
+        { emoji: "🍋", name: "Lemon" }
+    ],
+
+    meat: [
+        { emoji: "🍗", name: "Chicken" },
+        { emoji: "🥩", name: "Beef" },
+        { emoji: "🥓", name: "Bacon" },
+        { emoji: "🐇", name: "Rabbit" },
+        { emoji: "🌭", name: "Sausage" }
+    ],
+
+    seafood: [
+        { emoji: "🦐", name: "Shrimp" },
+        { emoji: "🦑", name: "Squid" },
+        { emoji: "🦪", name: "Mussels" },
+        { emoji: "🐚", name: "Clam" },
+        { emoji: "🐟", name: "Fish" },
+        { emoji: "🦀", name: "Crab" },
+        { emoji: "🦞", name: "Lobster" }
+    ]
+};
+
+let selectedFood = foods.rice[0];
+let currentCategory = "rice";
+
+const pan = document.getElementById("pan");
+const ingredients = document.getElementById("ingredients");
+const foodGrid = document.getElementById("foodGrid");
+const hint = document.getElementById("hint");
+const selectedLabel = document.getElementById("selectedLabel");
+
+// Build the food selection grid.
+function showFoods(category) {
+    currentCategory = category;
+
+    document.querySelectorAll(".category").forEach(button => {
+        button.classList.toggle(
+            "active",
+            button.dataset.category === category
+        );
+    });
+
+    foodGrid.innerHTML = "";
+
+    foods[category].forEach(food => {
+        const button = document.createElement("button");
+        button.className = "food-button";
+        button.textContent = food.emoji;
+        button.title = food.name;
+        button.setAttribute("aria-label", food.name);
+
+        if (selectedFood === food) {
+            button.classList.add("selected");
+        }
+
+        button.addEventListener("click", () => {
+            selectedFood = food;
+            selectedLabel.textContent =
+                `Selected: ${food.emoji} ${food.name}`;
+
+            showFoods(currentCategory);
+        });
+
+        foodGrid.appendChild(button);
+    });
+}
+
+// Switch categories.
+document.querySelectorAll(".category").forEach(button => {
+    button.addEventListener("click", () => {
+        showFoods(button.dataset.category);
+    });
+});
+
+// Add an ingredient to the pan.
+pan.addEventListener("pointerdown", event => {
+    if (event.target.closest("button")) return;
+
+    const rect = ingredients.getBoundingClientRect();
+
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+
+    const cx = rect.width / 2;
+    const cy = rect.height / 2;
+
+    // Keep ingredients inside the circular cooking surface.
+    const dx = x - cx;
+    const dy = y - cy;
+    const distance = Math.sqrt(dx * dx + dy * dy);
+
+    const maxRadius = Math.min(cx, cy) - 17;
+
+    if (distance > maxRadius) return;
+
+    addIngredient(
+        x / rect.width * 100,
+        y / rect.height * 100
+    );
+});
+
+function addIngredient(x, y) {
+    const item = document.createElement("span");
+
+    item.className = "food";
+    item.textContent = selectedFood.emoji;
+
+    const rotation = Math.random() * 50 - 25;
+    const size = 0.8 + Math.random() * 0.45;
+
+    item.style.left = x + "%";
+    item.style.top = y + "%";
+    item.style.fontSize = `calc(clamp(19px, 5.5vw, 34px) * ${size})`;
+    item.style.transform =
+        `translate(-50%, -50%) rotate(${rotation}deg)`;
+
+    ingredients.appendChild(item);
+
+    hint.style.display = "none";
+}
+
+// Clear the pan, asking for confirmation first.
+document.getElementById("clearButton").addEventListener("click", () => {
+    if (ingredients.children.length === 0) return;
+
+    if (confirm("Are you sure you want to clear the pan?")) {
+        ingredients.innerHTML = "";
+        hint.style.display = "flex";
+    }
+});
+
+// Initial state.
+showFoods("rice");
+
+</script>
+
+</body>
+</html>

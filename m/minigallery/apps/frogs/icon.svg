@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="poolWater" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4bc6da"/>
+      <stop offset="100%" stop-color="#159ab9"/>
+    </linearGradient>
+    <linearGradient id="deckBorder" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#d4d7d0"/>
+      <stop offset="100%" stop-color="#b7bbb3"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Full-bleed pool deck background -->
+  <rect width="512" height="512" fill="url(#deckBorder)"/>
+
+  <!-- Subtle deck tile lines -->
+  <g stroke="#9fa49b" stroke-width="2" opacity="0.55">
+    <line x1="128" y1="0" x2="128" y2="512"/>
+    <line x1="256" y1="0" x2="256" y2="512"/>
+    <line x1="384" y1="0" x2="384" y2="512"/>
+    <line x1="0" y1="128" x2="512" y2="128"/>
+    <line x1="0" y1="256" x2="512" y2="256"/>
+    <line x1="0" y1="384" x2="512" y2="384"/>
+  </g>
+
+  <!-- White pool coping -->
+  <rect x="30" y="30" width="452" height="452" fill="#f5f2e9"/>
+
+  <!-- Pool water -->
+  <rect x="44" y="44" width="424" height="424" fill="url(#poolWater)"/>
+
+  <!-- Gentle water ripples & sparkles -->
+  <g fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="6" stroke-linecap="round">
+    <path d="M 44 130 Q 150 112 256 130 T 468 130"/>
+    <path d="M 44 260 Q 150 242 256 260 T 468 260"/>
+    <path d="M 44 390 Q 150 372 256 390 T 468 390"/>
+  </g>
+  <ellipse cx="116" cy="108" rx="14" ry="7" fill="rgba(255,255,255,0.38)"/>
+  <ellipse cx="394" cy="146" rx="11" ry="5.5" fill="rgba(255,255,255,0.32)"/>
+  <ellipse cx="128" cy="398" rx="16" ry="7" fill="rgba(255,255,255,0.3)"/>
+  <ellipse cx="386" cy="378" rx="12" ry="6" fill="rgba(255,255,255,0.34)"/>
+
+  <!-- Lily pad shadow -->
+  <ellipse cx="264" cy="296" rx="154" ry="126" fill="rgba(0,70,60,0.2)"/>
+
+  <!-- Lily pad -->
+  <g transform="translate(256, 282) rotate(-25)">
+    <path d="M 0 0 L 146 48 A 154 154 0 1 1 146 -48 Z" fill="#55a94c" stroke="#347f3c" stroke-width="8" stroke-linejoin="round"/>
+    <line x1="0" y1="0" x2="-135" y2="-10" stroke="#3f9442" stroke-width="5" stroke-linecap="round"/>
+    <line x1="0" y1="0" x2="-82" y2="-110" stroke="#3f9442" stroke-width="4" stroke-linecap="round"/>
+    <line x1="0" y1="0" x2="-60" y2="122" stroke="#3f9442" stroke-width="4" stroke-linecap="round"/>
+  </g>
+
+  <!-- Frog -->
+  <g transform="translate(256, 266)">
+    <!-- Shadow -->
+    <ellipse cx="0" cy="64" rx="92" ry="34" fill="rgba(0,60,40,0.22)"/>
+
+    <!-- Back feet -->
+    <ellipse cx="-78" cy="40" rx="46" ry="30" transform="rotate(-22 -78 40)" fill="#328d40"/>
+    <ellipse cx="78" cy="40" rx="46" ry="30" transform="rotate(22 78 40)" fill="#328d40"/>
+
+    <!-- Body -->
+    <ellipse cx="0" cy="6" rx="90" ry="68" fill="#54c64f"/>
+    <ellipse cx="0" cy="20" rx="56" ry="36" fill="#7be06b" opacity="0.45"/>
+
+    <!-- Eye bumps -->
+    <circle cx="-48" cy="-54" r="40" fill="#65d85c"/>
+    <circle cx="48" cy="-54" r="40" fill="#65d85c"/>
+
+    <!-- Eyes -->
+    <circle cx="-48" cy="-58" r="26" fill="#ffffff"/>
+    <circle cx="48" cy="-58" r="26" fill="#ffffff"/>
+
+    <!-- Pupils -->
+    <circle cx="-42" cy="-58" r="13" fill="#222222"/>
+    <circle cx="54" cy="-58" r="13" fill="#222222"/>
+
+    <!-- Eye highlights -->
+    <circle cx="-38" cy="-64" r="5" fill="#ffffff"/>
+    <circle cx="58" cy="-64" r="5" fill="#ffffff"/>
+
+    <!-- Rosy cheeks -->
+    <ellipse cx="-52" cy="6" rx="14" ry="8" fill="#ff9fb0" opacity="0.45"/>
+    <ellipse cx="52" cy="6" rx="14" ry="8" fill="#ff9fb0" opacity="0.45"/>
+
+    <!-- Smile -->
+    <path d="M -34 10 Q 0 38 34 10" fill="none" stroke="#276a37" stroke-width="8" stroke-linecap="round"/>
+  </g>
+</svg>

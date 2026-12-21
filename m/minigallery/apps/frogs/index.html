@@ -1,0 +1,1181 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Frog Pool Panic!</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: system-ui, sans-serif;
+  background: #d9f2e9;
+  touch-action: manipulation;
+}
+
+#app {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
+  gap: 8px;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+h1 {
+  color: #235b49;
+  font-size: clamp(18px, 4vw, 27px);
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.hud {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.score {
+  color: #235b49;
+  font-size: clamp(14px, 3.5vw, 20px);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.score span {
+  color: #e56c36;
+  font-size: 1.3em;
+}
+
+.level-indicator {
+  color: #397363;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+button {
+  border: 0;
+  border-radius: 12px;
+  padding: 9px 14px;
+  background: #e77845;
+  color: white;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #b9502b;
+  white-space: nowrap;
+}
+
+button:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #b9502b;
+}
+
+#pool-container {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #c6c9c2;
+  box-shadow: 0 5px 15px #255e5233;
+  padding: 12px;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+footer {
+  flex-shrink: 0;
+  text-align: center;
+  color: #397363;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 2px;
+}
+
+/* Dialogs */
+
+.dialog {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  background: rgba(20, 45, 40, 0.68);
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.dialog.show {
+  display: flex;
+}
+
+.dialog-box {
+  width: min(320px, 100%);
+  background: #fffdf2;
+  border-radius: 22px;
+  padding: 26px 22px;
+  text-align: center;
+  box-shadow: 0 8px 30px #0005;
+  animation: popIn 0.25s ease-out;
+}
+
+@keyframes popIn {
+  from {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.dialog-icon {
+  font-size: 48px;
+  margin-bottom: 8px;
+}
+
+.dialog-box h2 {
+  color: #235b49;
+  margin-bottom: 10px;
+  font-size: 25px;
+}
+
+.dialog-box p {
+  color: #58736a;
+  margin-bottom: 20px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.dialog-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.dialog-buttons button {
+  flex: 1;
+}
+
+#cancel-reset {
+  background: #8b9e96;
+  box-shadow: 0 3px 0 #64776e;
+}
+
+#continue-button {
+  background: #55a94c;
+  box-shadow: 0 3px 0 #347f3c;
+  font-size: 16px;
+}
+
+@media (max-height: 450px) {
+  #app { padding: 5px; gap: 4px; }
+  h1 { font-size: 17px; }
+  button { padding: 5px 9px; }
+  footer { font-size: 10px; }
+  .dialog-box { padding: 14px; }
+  .dialog-icon { font-size: 30px; margin-bottom: 2px; }
+}
+</style>
+
+<style>
+:root {
+  --gallery-nav-height: 32px;
+}
+.gallery-nav-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--gallery-nav-height);
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  z-index: 999999;
+  box-sizing: border-box;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.gallery-nav-bar a.gallery-back-link {
+  color: #3b5998;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.gallery-nav-bar a.gallery-back-link:hover {
+  text-decoration: underline;
+}
+.gallery-nav-bar .gallery-nav-title {
+  font-size: 12px;
+  color: #777;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body {
+  padding-top: var(--gallery-nav-height) !important;
+  box-sizing: border-box !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  overflow: hidden !important;
+}
+/* Ensure full-screen app containers fit within the remaining viewport without scrolling */
+body > #game:not(.game),
+body > .app,
+body > main {
+  height: calc(100dvh - var(--gallery-nav-height)) !important;
+  max-height: calc(100dvh - var(--gallery-nav-height)) !important;
+  min-height: 0 !important;
+  box-sizing: border-box !important;
+}
+body > .game {
+  height: auto !important;
+  max-height: calc(100dvh - var(--gallery-nav-height) - 24px) !important;
+  min-height: 0 !important;
+  margin: auto !important;
+  box-sizing: border-box !important;
+}
+body > canvas,
+body > #world {
+  top: var(--gallery-nav-height) !important;
+  height: calc(100% - var(--gallery-nav-height)) !important;
+}
+</style>
+</head>
+<body>
+  <nav class="gallery-nav-bar" aria-label="Gallery Navigation">
+    <a href="../../index.html" class="gallery-back-link" title="Return to Mini App Gallery">← Gallery</a>
+    <span class="gallery-nav-title">Frog Pool Panic!</span>
+  </nav>
+<div id="app">
+
+  <header>
+    <h1>🐸 Frog Pool Panic!</h1>
+    <div class="hud">
+      <div class="level-indicator">LEVEL <span id="level">1</span></div>
+      <div class="score">💨 <span id="score">0</span></div>
+      <button id="reset">↻ Reset</button>
+    </div>
+  </header>
+
+  <div id="pool-container">
+    <canvas id="pool"></canvas>
+
+    <!-- Reset confirmation -->
+    <div id="reset-dialog" class="dialog">
+      <div class="dialog-box">
+        <div class="dialog-icon">🐸</div>
+        <h2>Reset the pool?</h2>
+        <p>This will send all the frogs away and restart your game from Level 1.</p>
+        <div class="dialog-buttons">
+          <button id="cancel-reset">Cancel</button>
+          <button id="confirm-reset">Reset!</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Level complete -->
+    <div id="level-dialog" class="dialog">
+      <div class="dialog-box">
+        <div class="dialog-icon">🏆</div>
+        <h2>Level Complete!</h2>
+        <p id="level-message">
+          You cleared Level 1!
+        </p>
+        <p>Get ready! The frogs are going to be 30% faster next level.</p>
+        <div class="dialog-buttons">
+          <button id="continue-button">Continue →</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>Tap the frogs to make them go POOF! 💥</footer>
+</div>
+
+<script>
+(() => {
+"use strict";
+
+const canvas = document.getElementById("pool");
+const ctx = canvas.getContext("2d");
+
+const scoreDisplay = document.getElementById("score");
+const levelDisplay = document.getElementById("level");
+
+const resetDialog = document.getElementById("reset-dialog");
+const levelDialog = document.getElementById("level-dialog");
+const levelMessage = document.getElementById("level-message");
+
+const TARGET_SCORE = 80;
+const BORDER = 38;
+
+const rand = (a, b) => a + Math.random() * (b - a);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+let W = 0, H = 0, dpr = 1;
+
+let frogs = [];
+let particles = [];
+let pads = [];
+
+let score = 0;
+let level = 1;
+let levelScore = 0;
+let elapsed = 0;
+let spawnTimer = 0;
+let lastTime = 0;
+let levelComplete = false;
+
+let swimmer = {
+  x: 0,
+  y: 0,
+  direction: 1
+};
+
+// --------------------------------------------------
+// RESIZING
+// --------------------------------------------------
+
+function resize() {
+  const rect = canvas.getBoundingClientRect();
+
+  W = rect.width;
+  H = rect.height;
+
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  canvas.width = Math.round(W * dpr);
+  canvas.height = Math.round(H * dpr);
+
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  createPads();
+
+  swimmer.x = clamp(
+    swimmer.x || W * 0.48,
+    BORDER + 50,
+    W - BORDER - 50
+  );
+
+  swimmer.y = H * 0.48;
+}
+
+// --------------------------------------------------
+// LILY PADS
+// --------------------------------------------------
+
+function createPads() {
+  pads = [];
+
+  // Main frog route.
+  const count = Math.max(9, Math.floor(W / 55));
+
+  for (let i = 0; i < count; i++) {
+    pads.push({
+      x: BORDER + 25 +
+        i * (W - BORDER * 2 - 50) / (count - 1),
+      y: rand(BORDER + 25, H - BORDER - 25),
+      r: rand(19, 27),
+      rotation: rand(0, Math.PI * 2)
+    });
+  }
+
+  // Additional scattered lily pads.
+  const extraCount = Math.max(10, Math.floor(W / 55));
+
+  for (let i = 0; i < extraCount; i++) {
+    pads.push({
+      x: rand(BORDER + 25, W - BORDER - 25),
+      y: rand(BORDER + 25, H - BORDER - 25),
+      r: rand(16, 24),
+      rotation: rand(0, Math.PI * 2)
+    });
+  }
+}
+
+// --------------------------------------------------
+// POOL DECK
+// --------------------------------------------------
+
+function drawPoolBorder() {
+  const b = BORDER;
+
+  ctx.fillStyle = "#c6c9c2";
+
+  // Solid, opaque deck.
+  ctx.fillRect(0, 0, W, b);
+  ctx.fillRect(0, H - b, W, b);
+  ctx.fillRect(0, 0, b, H);
+  ctx.fillRect(W - b, 0, b, H);
+
+  // Tile grid.
+  ctx.strokeStyle = "#a5aaa2";
+  ctx.lineWidth = 1;
+
+  const tile = 24;
+
+  for (let x = 0; x < W; x += tile) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, b);
+    ctx.moveTo(x, H - b);
+    ctx.lineTo(x, H);
+    ctx.stroke();
+  }
+
+  for (let y = 0; y < H; y += tile) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(b, y);
+    ctx.moveTo(W - b, y);
+    ctx.lineTo(W, y);
+    ctx.stroke();
+  }
+
+  // Tile highlights.
+  ctx.strokeStyle = "rgba(255,255,255,0.55)";
+  ctx.lineWidth = 2;
+
+  ctx.beginPath();
+  ctx.moveTo(0, 2);
+  ctx.lineTo(W, 2);
+  ctx.moveTo(2, 0);
+  ctx.lineTo(2, H);
+  ctx.stroke();
+
+  // White coping around the water.
+  ctx.fillStyle = "#f5f2e9";
+
+  ctx.fillRect(
+    b - 4, b - 4,
+    W - 2 * b + 8, 5
+  );
+
+  ctx.fillRect(
+    b - 4, H - b - 1,
+    W - 2 * b + 8, 5
+  );
+
+  ctx.fillRect(
+    b - 4, b - 4,
+    5, H - 2 * b + 8
+  );
+
+  ctx.fillRect(
+    W - b - 1, b - 4,
+    5, H - 2 * b + 8
+  );
+}
+
+// --------------------------------------------------
+// WATER
+// --------------------------------------------------
+
+function drawWater(time) {
+  const x = BORDER;
+  const y = BORDER;
+  const w = W - BORDER * 2;
+  const h = H - BORDER * 2;
+
+  const gradient = ctx.createLinearGradient(
+    x, y, x + w, y + h
+  );
+
+  gradient.addColorStop(0, "#4bc6da");
+  gradient.addColorStop(1, "#159ab9");
+
+  ctx.fillStyle = gradient;
+  ctx.fillRect(x, y, w, h);
+
+  ctx.save();
+
+  ctx.beginPath();
+  ctx.rect(x, y, w, h);
+  ctx.clip();
+
+  // Animated water lines.
+  for (let i = 0; i < 13; i++) {
+    const py = BORDER + (i * 71 + time * 0.012) % h;
+
+    ctx.beginPath();
+    ctx.moveTo(x, py);
+
+    for (let px = x; px <= x + w; px += 30) {
+      ctx.lineTo(
+        px,
+        py + Math.sin(px * 0.025 + time * 0.001 + i) * 3
+      );
+    }
+
+    ctx.strokeStyle = "rgba(255,255,255,0.10)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+
+  // Sparkles.
+  for (let i = 0; i < 18; i++) {
+    const px = x + (i * 137 + time * 0.015) % w;
+    const py = y + (
+      i * 83 + Math.sin(time * 0.001 + i) * 15
+    ) % h;
+
+    ctx.fillStyle = "rgba(255,255,255,0.25)";
+    ctx.beginPath();
+    ctx.ellipse(px, py, 3, 1.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.restore();
+}
+
+// --------------------------------------------------
+// LILY PAD DRAWING
+// --------------------------------------------------
+
+function drawPad(p, time) {
+  ctx.save();
+
+  ctx.translate(
+    p.x,
+    p.y + Math.sin(time * 0.001 + p.x) * 2
+  );
+
+  ctx.rotate(p.rotation);
+
+  ctx.fillStyle = "rgba(0,70,60,0.17)";
+  ctx.beginPath();
+  ctx.ellipse(2, 4, p.r + 2, p.r * 0.65 + 2, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "#55a94c";
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.arc(0, 0, p.r, 0.35, Math.PI * 2 - 0.35);
+  ctx.lineTo(0, 0);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.strokeStyle = "#347f3c";
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+// --------------------------------------------------
+// SWIMMER
+// --------------------------------------------------
+
+function drawSwimmer(time) {
+  const x = swimmer.x;
+  const y = swimmer.y + Math.sin(time * 0.003) * 7;
+  const bob = Math.sin(time * 0.005) * 4;
+
+  ctx.save();
+  ctx.translate(x, y);
+
+  // Legs.
+  ctx.strokeStyle = "#e9b18e";
+  ctx.lineWidth = 12;
+  ctx.lineCap = "round";
+
+  ctx.beginPath();
+  ctx.moveTo(-24, 5 + bob);
+  ctx.lineTo(-47, 15 + Math.sin(time * 0.006) * 8);
+  ctx.moveTo(-22, 12 + bob);
+  ctx.lineTo(-48, 22 - Math.sin(time * 0.006) * 8);
+  ctx.stroke();
+
+  // Swimsuit.
+  ctx.fillStyle = "#db4c69";
+  ctx.beginPath();
+  ctx.ellipse(0, bob, 28, 14, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Arm.
+  ctx.strokeStyle = "#e9b18e";
+  ctx.lineWidth = 9;
+  ctx.beginPath();
+  ctx.moveTo(4, 2 + bob);
+  ctx.lineTo(24, -13 + Math.sin(time * 0.005) * 8);
+  ctx.stroke();
+
+  // Head.
+  ctx.fillStyle = "#f0c3a1";
+  ctx.beginPath();
+  ctx.arc(28, -5 + bob, 16, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Gray hair.
+  ctx.fillStyle = "#c4c5c4";
+  ctx.beginPath();
+  ctx.arc(26, -12 + bob, 16, Math.PI, Math.PI * 2);
+  ctx.lineTo(42, -2 + bob);
+  ctx.quadraticCurveTo(34, -8 + bob, 28, -5 + bob);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.arc(16, -18 + bob, 8, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Face.
+  ctx.fillStyle = "#493c35";
+  ctx.beginPath();
+  ctx.arc(34, -5 + bob, 1.8, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.strokeStyle = "#a85e52";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.arc(37, bob, 3, 0.1, 1.5);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+// --------------------------------------------------
+// FROG SPAWNING
+// --------------------------------------------------
+
+function spawnFrog() {
+  const y = rand(BORDER + 35, H - BORDER - 35);
+
+  frogs.push({
+    x: -25,
+    y,
+
+    startX: -25,
+    startY: y,
+
+    targetX: pads[0]?.x || W * 0.15,
+    targetY: pads[0]?.y || H * 0.5,
+
+    progress: 0,
+    hopDuration: rand(1300, 1900),
+
+    padIndex: -1,
+    phase: rand(0, Math.PI * 2),
+    size: rand(0.85, 1.12),
+
+    landed: false,
+    wandering: false,
+    wanderTimer: 0,
+
+    pauseTimer: 0,
+    nextX: 0,
+    nextY: 0
+  });
+}
+
+// --------------------------------------------------
+// FROG HOPPING
+// --------------------------------------------------
+
+function startHop(frog, x, y) {
+  frog.startX = frog.x;
+  frog.startY = frog.y;
+
+  frog.targetX = x;
+  frog.targetY = y;
+
+  frog.progress = 0;
+
+  // Gradually faster hopping at higher levels.
+  const difficulty = 1 + Math.min(elapsed / 180, 0.35);
+
+  frog.hopDuration = rand(1300, 1900) / difficulty;
+  frog.landed = false;
+}
+
+function getNextTarget(frog) {
+  const nextIndex = frog.padIndex + 1;
+
+  if (nextIndex >= pads.length) {
+    return {
+      x: W - rand(14, BORDER - 5),
+      y: rand(14, H - 14),
+      border: true
+    };
+  }
+
+  return {
+    x: pads[nextIndex].x,
+    y: pads[nextIndex].y,
+    border: false
+  };
+}
+
+function updateHop(frog, dt) {
+  if (frog.pauseTimer > 0) {
+    frog.pauseTimer -= dt;
+
+    if (frog.pauseTimer <= 0) {
+      frog.wandering = false;
+      startHop(frog, frog.nextX, frog.nextY);
+    }
+
+    return;
+  }
+
+  frog.progress = Math.min(
+    1,
+    frog.progress + dt / frog.hopDuration
+  );
+
+  const t = frog.progress;
+
+  frog.x = frog.startX +
+    (frog.targetX - frog.startX) * t;
+
+  frog.y = frog.startY +
+    (frog.targetY - frog.startY) * t -
+    Math.sin(t * Math.PI) * Math.min(65, H * 0.16);
+
+  if (t >= 1) {
+    frog.x = frog.targetX;
+    frog.y = frog.targetY;
+
+    // Finished a wandering hop.
+    if (frog.wandering) {
+      frog.landed = true;
+      frog.wandering = false;
+      frog.wanderTimer = rand(700, 2400);
+      return;
+    }
+
+    // Reached the final lily pad.
+    if (frog.padIndex >= pads.length - 1) {
+      frog.landed = true;
+      frog.wanderTimer = rand(500, 2000);
+      return;
+    }
+
+    frog.padIndex++;
+
+    const target = getNextTarget(frog);
+
+    frog.pauseTimer = rand(250, 650);
+    frog.nextX = target.x;
+    frog.nextY = target.y;
+  }
+}
+
+function updateFrogs(dt) {
+  for (const frog of frogs) {
+    frog.phase += dt * 0.004;
+
+    if (frog.landed) {
+      frog.wanderTimer -= dt;
+
+      if (frog.wanderTimer <= 0) {
+        const targetX = clamp(
+          frog.x + rand(-65, 65),
+          W - BORDER + 12,
+          W - 12
+        );
+
+        const targetY = clamp(
+          frog.y + rand(-55, 55),
+          12,
+          H - 12
+        );
+
+        frog.wandering = true;
+        frog.wanderTimer = rand(1200, 3200);
+
+        startHop(frog, targetX, targetY);
+      }
+    }
+
+    if (!frog.landed) {
+      updateHop(frog, dt);
+    }
+  }
+}
+
+// --------------------------------------------------
+// FROG DRAWING
+// --------------------------------------------------
+
+function drawFrog(f, time) {
+  const bob = f.landed
+    ? Math.sin(time * 0.004 + f.phase) * 2
+    : 0;
+
+  ctx.save();
+  ctx.translate(f.x, f.y + bob);
+  ctx.scale(f.size, f.size);
+
+  // Shadow.
+  ctx.fillStyle = "rgba(0,70,50,0.18)";
+  ctx.beginPath();
+  ctx.ellipse(0, 9, 15, 6, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Feet.
+  ctx.fillStyle = "#328d40";
+  ctx.beginPath();
+  ctx.ellipse(-10, 5, 7, 5, -0.4, 0, Math.PI * 2);
+  ctx.ellipse(10, 5, 7, 5, 0.4, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Body.
+  ctx.fillStyle = "#54c64f";
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 13, 10, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Eye bumps.
+  ctx.fillStyle = "#65d85c";
+  ctx.beginPath();
+  ctx.arc(-7, -8, 6, 0, Math.PI * 2);
+  ctx.arc(7, -8, 6, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Eyes.
+  ctx.fillStyle = "#fff";
+  ctx.beginPath();
+  ctx.arc(-7, -9, 4, 0, Math.PI * 2);
+  ctx.arc(7, -9, 4, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "#222";
+  ctx.beginPath();
+  ctx.arc(-6, -9, 2, 0, Math.PI * 2);
+  ctx.arc(8, -9, 2, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Smile.
+  ctx.strokeStyle = "#276a37";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.arc(0, 1, 5, 0.2, Math.PI - 0.2);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+// --------------------------------------------------
+// PARTICLE EFFECTS
+// --------------------------------------------------
+
+function makePoof(x, y) {
+  const colors = [
+    "#ffffff",
+    "#fff2a0",
+    "#b7ff9b",
+    "#a6efff",
+    "#ffd0ef"
+  ];
+
+  for (let i = 0; i < 24; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = rand(45, 180);
+
+    particles.push({
+      x, y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      life: 1,
+      size: rand(3, 8),
+      color: colors[Math.floor(Math.random() * colors.length)]
+    });
+  }
+
+  for (let i = 0; i < 5; i++) {
+    particles.push({
+      x: x + rand(-8, 8),
+      y: y + rand(-8, 8),
+      vx: rand(-80, 80),
+      vy: rand(-100, 40),
+      life: 1,
+      size: rand(5, 10),
+      color: "#fff2a0",
+      star: true
+    });
+  }
+}
+
+function updateParticles(dt) {
+  for (const p of particles) {
+    p.x += p.vx * dt / 1000;
+    p.y += p.vy * dt / 1000;
+    p.vy += 130 * dt / 1000;
+    p.life -= dt / 650;
+  }
+
+  particles = particles.filter(p => p.life > 0);
+}
+
+function drawParticles() {
+  for (const p of particles) {
+    ctx.globalAlpha = clamp(p.life, 0, 1);
+    ctx.fillStyle = p.color;
+
+    if (p.star) {
+      ctx.font = `${p.size * 2}px sans-serif`;
+      ctx.fillText("✦", p.x, p.y);
+    } else {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  ctx.globalAlpha = 1;
+}
+
+// --------------------------------------------------
+// LEVEL PROGRESSION
+// --------------------------------------------------
+
+function completeLevel() {
+  if (levelComplete) return;
+
+  levelComplete = true;
+
+  levelMessage.textContent =
+    `Amazing! You cleared Level ${level}!`;
+
+  levelDialog.classList.add("show");
+}
+
+function startNextLevel() {
+  level++;
+
+  levelScore = 0;
+  elapsed = 0;
+  spawnTimer = 0;
+
+  frogs = [];
+  particles = [];
+
+  // Generate a completely fresh layout.
+  createPads();
+
+  // Reset swimmer position.
+  swimmer.x = W * 0.48;
+  swimmer.y = H * 0.48;
+  swimmer.direction = Math.random() < 0.5 ? -1 : 1;
+
+  levelDisplay.textContent = level;
+
+  levelComplete = false;
+  levelDialog.classList.remove("show");
+
+  // Reset timing so the next frame has a clean delta.
+  lastTime = 0;
+}
+
+function resetGame() {
+  frogs = [];
+  particles = [];
+
+  score = 0;
+  level = 1;
+  levelScore = 0;
+
+  elapsed = 0;
+  spawnTimer = 0;
+
+  scoreDisplay.textContent = "0";
+  levelDisplay.textContent = "1";
+
+  levelComplete = false;
+
+  resetDialog.classList.remove("show");
+  levelDialog.classList.remove("show");
+
+  createPads();
+
+  swimmer.x = W * 0.48;
+  swimmer.y = H * 0.48;
+  swimmer.direction = 1;
+
+  lastTime = 0;
+}
+
+// --------------------------------------------------
+// GAME UPDATE
+// --------------------------------------------------
+
+function update(dt) {
+  // Stop gameplay during the level-complete dialog.
+  if (levelComplete) {
+    updateParticles(dt);
+    return;
+  }
+
+  elapsed += dt / 1000;
+
+  // Each level increases spawning frequency by 1.3x.
+  const levelMultiplier = Math.pow(1.3, level - 1);
+
+  const baseInterval = Math.max(
+    850,
+    1900 - elapsed * 15
+  );
+
+  const spawnInterval = baseInterval / levelMultiplier;
+
+  spawnTimer += dt;
+
+  if (spawnTimer >= spawnInterval) {
+    spawnTimer -= spawnInterval;
+    spawnFrog();
+  }
+
+  updateFrogs(dt);
+  updateParticles(dt);
+
+  // Swimmer movement.
+  swimmer.x += swimmer.direction * dt * 0.018;
+
+  if (swimmer.x > W - BORDER - 50) {
+    swimmer.direction = -1;
+  }
+
+  if (swimmer.x < BORDER + 50) {
+    swimmer.direction = 1;
+  }
+}
+
+// --------------------------------------------------
+// RENDER
+// --------------------------------------------------
+
+function draw(time) {
+  drawPoolBorder();
+  drawWater(time);
+
+  drawSwimmer(time);
+
+  for (const p of pads) {
+    drawPad(p, time);
+  }
+
+  for (const frog of frogs) {
+    drawFrog(frog, time);
+  }
+
+  drawParticles();
+}
+
+function loop(time) {
+  if (!lastTime) lastTime = time;
+
+  const dt = Math.min(time - lastTime, 40);
+  lastTime = time;
+
+  update(dt);
+  draw(time);
+
+  requestAnimationFrame(loop);
+}
+
+// --------------------------------------------------
+// INPUT
+// --------------------------------------------------
+
+function pointerDown(event) {
+  if (levelComplete) return;
+
+  const rect = canvas.getBoundingClientRect();
+
+  const x = event.clientX - rect.left;
+  const y = event.clientY - rect.top;
+
+  for (let i = frogs.length - 1; i >= 0; i--) {
+    const f = frogs[i];
+
+    if (Math.hypot(x - f.x, y - f.y) < 25 * f.size) {
+      makePoof(f.x, f.y);
+
+      frogs.splice(i, 1);
+
+      score++;
+      levelScore++;
+
+      scoreDisplay.textContent = score;
+
+      // Complete a level after 80 frogs are cleared.
+      if (levelScore >= TARGET_SCORE) {
+        completeLevel();
+      }
+
+      break;
+    }
+  }
+}
+
+// --------------------------------------------------
+// BUTTONS
+// --------------------------------------------------
+
+document.getElementById("reset").addEventListener("click", () => {
+  resetDialog.classList.add("show");
+});
+
+document.getElementById("cancel-reset").addEventListener("click", () => {
+  resetDialog.classList.remove("show");
+});
+
+document.getElementById("confirm-reset").addEventListener("click", () => {
+  resetGame();
+});
+
+document.getElementById("continue-button").addEventListener("click", () => {
+  startNextLevel();
+});
+
+// --------------------------------------------------
+// INITIALIZATION
+// --------------------------------------------------
+
+canvas.addEventListener("pointerdown", pointerDown);
+window.addEventListener("resize", resize);
+
+resize();
+
+swimmer.x = W * 0.48;
+swimmer.y = H * 0.48;
+
+requestAnimationFrame(loop);
+
+})();
+</script>
+</body>
+</html>

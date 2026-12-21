@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgWarm" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f9efe0"/>
+      <stop offset="100%" stop-color="#edd9b8"/>
+    </linearGradient>
+    <radialGradient id="panMetal" cx="40%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#77716a"/>
+      <stop offset="72%" stop-color="#393633"/>
+      <stop offset="100%" stop-color="#211f1d"/>
+    </radialGradient>
+    <radialGradient id="riceBed" cx="42%" cy="38%" r="60%">
+      <stop offset="0%" stop-color="#ffd55c"/>
+      <stop offset="72%" stop-color="#ebb02d"/>
+      <stop offset="100%" stop-color="#d28f1a"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Full-bleed warm background -->
+  <rect width="512" height="512" fill="url(#bgWarm)"/>
+
+  <!-- Pan drop shadow -->
+  <ellipse cx="256" cy="274" rx="196" ry="188" fill="rgba(96,69,46,0.22)"/>
+
+  <!-- Side handles -->
+  <rect x="26" y="230" width="68" height="52" rx="18" fill="#524d48" stroke="#aaa39a" stroke-width="10"/>
+  <rect x="418" y="230" width="68" height="52" rx="18" fill="#524d48" stroke="#aaa39a" stroke-width="10"/>
+
+  <!-- Outer rim -->
+  <circle cx="256" cy="256" r="186" fill="#aaa39a"/>
+  <!-- Inner pan body -->
+  <circle cx="256" cy="256" r="172" fill="url(#panMetal)"/>
+  <!-- Inner metallic ring -->
+  <circle cx="256" cy="256" r="158" fill="none" stroke="#857f77" stroke-width="5" opacity="0.55"/>
+
+  <!-- Golden saffron rice bed -->
+  <circle cx="256" cy="256" r="144" fill="url(#riceBed)"/>
+
+  <!-- Rice grain texture -->
+  <g fill="#fff2c2" opacity="0.65">
+    <ellipse cx="195" cy="195" rx="9" ry="4" transform="rotate(25 195 195)"/>
+    <ellipse cx="250" cy="175" rx="9" ry="4" transform="rotate(-18 250 175)"/>
+    <ellipse cx="305" cy="200" rx="9" ry="4" transform="rotate(40 305 200)"/>
+    <ellipse cx="178" cy="260" rx="9" ry="4" transform="rotate(-30 178 260)"/>
+    <ellipse cx="256" cy="256" rx="9" ry="4" transform="rotate(15 256 256)"/>
+    <ellipse cx="332" cy="262" rx="9" ry="4" transform="rotate(-22 332 262)"/>
+    <ellipse cx="204" cy="322" rx="9" ry="4" transform="rotate(35 204 322)"/>
+    <ellipse cx="272" cy="340" rx="9" ry="4" transform="rotate(-10 272 340)"/>
+    <ellipse cx="322" cy="316" rx="9" ry="4" transform="rotate(28 322 316)"/>
+  </g>
+
+  <!-- Green peas -->
+  <g fill="#59a841" stroke="#3c7a2a" stroke-width="3">
+    <circle cx="226" cy="218" r="11"/>
+    <circle cx="290" cy="222" r="11"/>
+    <circle cx="218" cy="288" r="11"/>
+    <circle cx="292" cy="296" r="11"/>
+    <circle cx="258" cy="318" r="10"/>
+    <circle cx="242" cy="248" r="10"/>
+    <circle cx="318" cy="246" r="10"/>
+  </g>
+
+  <!-- Red bell pepper strips -->
+  <rect x="208" y="160" width="58" height="16" rx="8" transform="rotate(18 237 168)" fill="#d93f2b"/>
+  <rect x="242" y="344" width="60" height="16" rx="8" transform="rotate(-14 272 352)" fill="#d93f2b"/>
+  <rect x="148" y="254" width="48" height="15" rx="7" transform="rotate(-68 172 261)" fill="#e04f32"/>
+
+  <!-- Shrimp 1 (top right) -->
+  <g transform="translate(310, 198) rotate(35)">
+    <path d="M -30 0 A 30 28 0 1 1 20 26" fill="none" stroke="#eb6b3b" stroke-width="26" stroke-linecap="round"/>
+    <path d="M -30 0 A 30 28 0 1 1 20 26" fill="none" stroke="#ff9d6e" stroke-width="10" stroke-linecap="round" opacity="0.7"/>
+  </g>
+
+  <!-- Shrimp 2 (bottom left) -->
+  <g transform="translate(192, 312) rotate(210)">
+    <path d="M -30 0 A 30 28 0 1 1 20 26" fill="none" stroke="#eb6b3b" stroke-width="26" stroke-linecap="round"/>
+    <path d="M -30 0 A 30 28 0 1 1 20 26" fill="none" stroke="#ff9d6e" stroke-width="10" stroke-linecap="round" opacity="0.7"/>
+  </g>
+
+  <!-- Mussels -->
+  <g transform="translate(328, 290) rotate(-32)">
+    <ellipse cx="0" cy="0" rx="28" ry="18" fill="#2c2e38"/>
+    <ellipse cx="2" cy="0" rx="18" ry="10" fill="#e87a38"/>
+  </g>
+  <g transform="translate(184, 212) rotate(42)">
+    <ellipse cx="0" cy="0" rx="26" ry="17" fill="#2c2e38"/>
+    <ellipse cx="2" cy="0" rx="17" ry="9" fill="#e87a38"/>
+  </g>
+
+  <!-- Center lemon wedge -->
+  <g transform="translate(262, 256) rotate(-18)">
+    <path d="M -36 0 A 36 36 0 0 1 36 0 Z" fill="#f7c81e" stroke="#e0a800" stroke-width="4"/>
+    <path d="M -27 -2 A 27 27 0 0 1 27 -2 Z" fill="#fff3b0"/>
+    <line x1="0" y1="-2" x2="0" y2="-28" stroke="#f7c81e" stroke-width="3"/>
+    <line x1="0" y1="-2" x2="-19" y2="-20" stroke="#f7c81e" stroke-width="3"/>
+    <line x1="0" y1="-2" x2="19" y2="-20" stroke="#f7c81e" stroke-width="3"/>
+  </g>
+</svg>
