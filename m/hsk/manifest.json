@@ -1,0 +1,27 @@
+{
+  "name": "HSK 3.0 Offline Lexicon",
+  "short_name": "HSK 3.0",
+  "description": "Offline-capable Mandarin Chinese dictionary for the complete HSK 3.0 (2025/2026 syllabus) vocabulary with instant filtering and speech playback.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#faf8f4",
+  "theme_color": "#c24136",
+  "lang": "en",
+  "categories": ["education", "books", "reference"],
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

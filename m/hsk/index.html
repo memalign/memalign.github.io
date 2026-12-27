@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#c24136">
+  <meta name="description" content="Offline-capable HSK 3.0 Mandarin vocabulary lexicon with instant search, filtering, and speech playback.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="HSK 3.0">
+  <title>HSK 3.0 Offline Lexicon</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="apple-touch-icon" href="./icons/icon.svg">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner container">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">汉</div>
+        <div class="brand-text">
+          <h1>HSK 3.0 Lexicon</h1>
+          <p class="brand-subtitle">2025/2026 Syllabus · 11,000 Words</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="cacheStatusBtn" class="status-pill" type="button" title="Offline cache status & audio settings">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="cacheStatusText">Caching…</span>
+        </button>
+
+        <button id="installBtn" class="icon-btn hidden" type="button" title="Install app" aria-label="Install app">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v12"/>
+            <path d="m7 10 5 5 5-5"/>
+            <path d="M5 21h14"/>
+          </svg>
+        </button>
+
+        <button id="themeToggleBtn" class="icon-btn" type="button" title="Toggle light/dark theme" aria-label="Toggle light/dark theme">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+        </button>
+
+        <button id="settingsBtn" class="icon-btn" type="button" title="Voice & offline settings" aria-label="Voice and offline settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="search-panel" aria-label="Search and filter vocabulary">
+      <div class="search-row">
+        <div class="search-input-wrap">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"/>
+            <path d="m21 21-4.3-4.3"/>
+          </svg>
+          <input
+            id="searchInput"
+            type="search"
+            placeholder="Search hanzi, pinyin (e.g. nihao, nǐ hǎo, ni3 hao3), English, or topic…"
+            autocomplete="off"
+            spellcheck="false"
+            aria-label="Search vocabulary"
+          >
+          <kbd class="search-kbd" aria-hidden="true">/</kbd>
+          <button id="clearSearchBtn" class="clear-search-btn hidden" type="button" aria-label="Clear search">&times;</button>
+        </div>
+        <button id="toggleFiltersBtn" class="secondary-btn" type="button" aria-expanded="true" aria-controls="advancedFilters">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
+          </svg>
+          <span>Filters</span>
+        </button>
+      </div>
+
+      <div class="level-tabs" id="levelTabs" role="tablist" aria-label="Filter by HSK level">
+        <button class="level-tab active" data-level="all" role="tab" aria-selected="true">All <span class="tab-count" id="count-all">–</span></button>
+        <button class="level-tab" data-level="1" role="tab" aria-selected="false">HSK 1 <span class="tab-count" id="count-1">300</span></button>
+        <button class="level-tab" data-level="2" role="tab" aria-selected="false">HSK 2 <span class="tab-count" id="count-2">200</span></button>
+        <button class="level-tab" data-level="3" role="tab" aria-selected="false">HSK 3 <span class="tab-count" id="count-3">500</span></button>
+        <button class="level-tab" data-level="4" role="tab" aria-selected="false">HSK 4 <span class="tab-count" id="count-4">1,000</span></button>
+        <button class="level-tab" data-level="5" role="tab" aria-selected="false">HSK 5 <span class="tab-count" id="count-5">1,600</span></button>
+        <button class="level-tab" data-level="6" role="tab" aria-selected="false">HSK 6 <span class="tab-count" id="count-6">1,800</span></button>
+        <button class="level-tab" data-level="7-9" role="tab" aria-selected="false">HSK 7–9 <span class="tab-count" id="count-7-9">5,600</span></button>
+      </div>
+
+      <div id="advancedFilters" class="filters-grid">
+        <label class="filter-field">
+          <span>Part of Speech</span>
+          <select id="posFilter">
+            <option value="">All parts of speech</option>
+          </select>
+        </label>
+
+        <label class="filter-field">
+          <span>Topic</span>
+          <select id="topicFilter">
+            <option value="">All topics</option>
+          </select>
+        </label>
+
+        <label class="filter-field">
+          <span>Register</span>
+          <select id="registerFilter">
+            <option value="">All registers</option>
+            <option value="neutral">Neutral</option>
+            <option value="spoken">Spoken</option>
+            <option value="written">Written</option>
+            <option value="internet">Internet</option>
+          </select>
+        </label>
+
+        <label class="filter-field">
+          <span>vs. HSK 2.0</span>
+          <select id="changeFilter">
+            <option value="">Any status</option>
+            <option value="new">New in HSK 3.0</option>
+            <option value="same">Same level</option>
+            <option value="level_down">Moved to lower level</option>
+            <option value="level_up">Moved to higher level</option>
+          </select>
+        </label>
+
+        <label class="filter-field">
+          <span>Script</span>
+          <select id="scriptFilter">
+            <option value="both">Simpl. + Trad.</option>
+            <option value="simplified">Simplified only</option>
+            <option value="traditional">Traditional only</option>
+          </select>
+        </label>
+
+        <label class="filter-field">
+          <span>Sort by</span>
+          <select id="sortFilter">
+            <option value="no">Syllabus order (#)</option>
+            <option value="pinyin">Pinyin (A–Z)</option>
+            <option value="length">Word length</option>
+            <option value="level">Level (1 → 7–9)</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="toolbar-row">
+        <div class="results-summary" id="resultsSummary" aria-live="polite">Loading HSK 3.0 vocabulary…</div>
+        <div class="toolbar-controls">
+          <button id="bookmarksOnlyBtn" class="chip-btn" type="button" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+            </svg>
+            <span>Saved (<span id="bookmarkCount">0</span>)</span>
+          </button>
+          <button id="togglePinyinBtn" class="chip-btn" type="button" aria-pressed="false" title="Hide or show pinyin for self-quizzing">Hide Pinyin</button>
+          <button id="toggleEnglishBtn" class="chip-btn" type="button" aria-pressed="false" title="Hide or show English definitions for self-quizzing">Hide English</button>
+          <button id="resetFiltersBtn" class="text-btn hidden" type="button">Reset filters</button>
+        </div>
+      </div>
+    </section>
+
+    <div id="loadingBanner" class="loading-banner">
+      <div class="spinner" aria-hidden="true"></div>
+      <span id="loadingText">Loading vocabulary datasets for offline use…</span>
+    </div>
+
+    <section id="vocabGrid" class="vocab-grid" aria-label="Vocabulary results"></section>
+
+    <div id="emptyState" class="empty-state hidden">
+      <div class="empty-glyph" aria-hidden="true">无</div>
+      <h2>No matching words</h2>
+      <p>Try broadening your search query, removing a filter, or switching back to all levels.</p>
+      <button id="emptyResetBtn" class="primary-btn" type="button">Reset all filters</button>
+    </div>
+
+    <div id="loadMoreWrap" class="load-more-wrap hidden">
+      <button id="loadMoreBtn" class="secondary-btn load-more-btn" type="button">Show more words</button>
+    </div>
+  </main>
+
+  <footer class="site-footer container">
+    <p>
+      HSK 3.0 word data: <strong>hsk3-vocabulary</strong> by Yujay (CC BY 4.0) ·
+      Word list from CLEC, 《中文水平考试 HSK 考试大纲》 (2025/2026 syllabus).
+      Runs 100% locally in your browser with no external dependencies.
+    </p>
+  </footer>
+
+  <!-- Word Detail Modal -->
+  <dialog id="wordDialog" class="word-dialog" aria-labelledby="dialogHanzi">
+    <div class="dialog-header">
+      <div class="dialog-meta" id="dialogMeta"></div>
+      <div class="dialog-header-actions">
+        <button id="dialogBookmarkBtn" class="icon-btn" type="button" title="Save word" aria-label="Save word">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+          </svg>
+        </button>
+        <button id="dialogCloseBtn" class="icon-btn" type="button" title="Close" aria-label="Close dialog">&times;</button>
+      </div>
+    </div>
+
+    <div class="dialog-body">
+      <div class="dialog-hero">
+        <div class="hero-scripts">
+          <h2 id="dialogHanzi" class="hero-hanzi"></h2>
+          <div id="dialogTraditional" class="hero-trad"></div>
+        </div>
+        <div class="hero-pinyin-row">
+          <span id="dialogPinyin" class="hero-pinyin"></span>
+          <span id="dialogPinyinNum" class="hero-pinyin-num"></span>
+        </div>
+        <div class="dialog-speak-bar">
+          <button id="dialogSpeakWordBtn" class="speak-btn primary-speak" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+            </svg>
+            <span>Speak Word</span>
+          </button>
+          <button id="dialogSpeakSlowBtn" class="speak-btn" type="button">
+            <span>0.65× Slow</span>
+          </button>
+          <button id="dialogCopyBtn" class="speak-btn" type="button" title="Copy word details">
+            <span>Copy</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="dialog-section">
+        <h3>Definition</h3>
+        <p id="dialogEn" class="dialog-en"></p>
+        <div id="dialogPosRow" class="badge-row"></div>
+      </div>
+
+      <div class="dialog-section" id="dialogExampleSection">
+        <div class="section-heading-row">
+          <h3>Example Phrase</h3>
+          <div class="inline-actions">
+            <button id="dialogClozeBtn" class="mini-btn" type="button" aria-pressed="false">Cloze</button>
+            <button id="dialogSpeakExampleBtn" class="mini-btn speak-mini" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+              </svg>
+              <span>Speak</span>
+            </button>
+            <button id="dialogSpeakExampleSlowBtn" class="mini-btn" type="button">0.65×</button>
+          </div>
+        </div>
+        <div class="example-box">
+          <p id="dialogExampleZh" class="example-zh"></p>
+          <p id="dialogExamplePinyin" class="example-pinyin"></p>
+          <p id="dialogExampleEn" class="example-en"></p>
+        </div>
+      </div>
+
+      <div class="dialog-grid">
+        <div class="dialog-section">
+          <h3>Tone &amp; Reading</h3>
+          <dl id="dialogToneList" class="meta-dl"></dl>
+        </div>
+        <div class="dialog-section">
+          <h3>Characters</h3>
+          <div id="dialogChars" class="char-chips"></div>
+        </div>
+      </div>
+
+      <div class="dialog-section" id="dialogTagsSection">
+        <h3>Topics &amp; Tags</h3>
+        <div id="dialogTags" class="badge-row"></div>
+      </div>
+    </div>
+
+    <div class="dialog-footer">
+      <button id="dialogPrevBtn" class="secondary-btn" type="button">&larr; Previous</button>
+      <span id="dialogIndex" class="dialog-index"></span>
+      <button id="dialogNextBtn" class="secondary-btn" type="button">Next &rarr;</button>
+    </div>
+  </dialog>
+
+  <!-- Settings & Offline Cache Dialog -->
+  <dialog id="settingsDialog" class="settings-dialog" aria-labelledby="settingsTitle">
+    <div class="dialog-header">
+      <h2 id="settingsTitle" class="settings-title">Offline Cache &amp; Audio Settings</h2>
+      <button id="settingsCloseBtn" class="icon-btn" type="button" aria-label="Close settings">&times;</button>
+    </div>
+
+    <div class="dialog-body settings-body">
+      <section class="settings-section">
+        <h3>Offline Storage</h3>
+        <p id="swDetailText" class="settings-desc">Checking service worker cache status…</p>
+        <div class="cache-grid" id="cacheGrid"></div>
+        <div class="settings-actions">
+          <button id="refreshCacheBtn" class="secondary-btn" type="button">Refresh Cached JSONs</button>
+        </div>
+      </section>
+
+      <section class="settings-section">
+        <h3>Mandarin Speech Synthesis</h3>
+        <p id="voiceWarning" class="voice-warning hidden">No Chinese (zh) voice was detected in your browser. Install a Mandarin TTS voice in your OS settings to enable spoken audio.</p>
+        <label class="filter-field">
+          <span>Preferred Voice</span>
+          <select id="voiceSelect"></select>
+        </label>
+        <label class="filter-field range-field">
+          <span>Default Speech Rate: <strong id="rateValue">0.95×</strong></span>
+          <input id="rateSlider" type="range" min="0.5" max="1.25" step="0.05" value="0.95">
+        </label>
+        <div class="settings-actions">
+          <button id="testVoiceBtn" class="speak-btn primary-speak" type="button">Test Audio (你好，欢迎学习汉语！)</button>
+        </div>
+      </section>
+
+      <section class="settings-section">
+        <h3>Data Attribution</h3>
+        <p class="settings-desc">
+          Vocabulary data from <strong>hsk3-vocabulary</strong> by Yujay (data version <code>2026.11.7</code>),
+          licensed under CC BY 4.0. Official word list sourced from CLEC, 《中文水平考试 HSK 考试大纲》 (November 2025).
+        </p>
+      </section>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
