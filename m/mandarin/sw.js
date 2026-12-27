@@ -1,4 +1,4 @@
-const cacheName = 'mandarin-134865a7ebfa55b2ec98c8d240a70f89';
+const cacheName = 'mandarin-3c47e7776354d80a99567744b5a35de4';
 const appShellFiles = [
   './cards/card-style.css',
   './cards/cards-4000.png',
@@ -96,6 +96,7 @@ const appShellFiles = [
   './img/classroom.png',
   './img/clean.png',
   './img/cleaning.png',
+  './img/close.png',
   './img/closethedoor.png',
   './img/cola.png',
   './img/cold.png',
@@ -103,6 +104,7 @@ const appShellFiles = [
   './img/come.png',
   './img/comedown.png',
   './img/comfortable.png',
+  './img/correct.png',
   './img/country.png',
   './img/crash.png',
   './img/creek.png',
@@ -371,6 +373,7 @@ const appShellFiles = [
   './img/province.png',
   './img/pull.png',
   './img/push.png',
+  './img/put.png',
   './img/putcupontable.png',
   './img/puton.png',
   './img/question.png',
@@ -468,6 +471,7 @@ const appShellFiles = [
   './img/swish.png',
   './img/switch.png',
   './img/table.png',
+  './img/take.png',
   './img/takeoff.png',
   './img/takeout.png',
   './img/takepicture.png',
@@ -510,6 +514,7 @@ const appShellFiles = [
   './img/vinegar.png',
   './img/wakeup.png',
   './img/wall.png',
+  './img/wash.png',
   './img/washhands.png',
   './img/water.png',
   './img/weather.png',
