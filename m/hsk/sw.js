@@ -1,4 +1,4 @@
-const CACHE_VERSION = "hsk3-lexicon-v1";
+const CACHE_VERSION = "hsk3-lexicon-v3";
 const DATA_CACHE_VERSION = "hsk3-data-v2026-11-7";
 
 const APP_SHELL = [

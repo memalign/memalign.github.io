@@ -11,8 +11,13 @@
     theme: "hsk3_theme_v1",
     voice: "hsk3_voice_v1",
     rate: "hsk3_rate_v1",
-    script: "hsk3_script_v1"
+    script: "hsk3_script_v1",
+    srs: "hsk3_srs_v1",
+    srsStats: "hsk3_srs_stats_v1"
   };
+
+  const DAY_MS = 24 * 60 * 60 * 1000;
+  const LEVEL_UNLOCK_RATIO = 0.7;
 
   const state = {
     allWords: [],
@@ -38,7 +43,15 @@
     speechRate: 0.95,
     deferredInstallPrompt: null,
     activeSpeakBtn: null,
-    toastTimer: null
+    toastTimer: null,
+    // Listening practice / SRS
+    srs: {},
+    srsStats: { totalReviews: 0, easyByDay: {} },
+    listenCard: null,
+    listenLastCardId: null,
+    listenShowPinyin: false,
+    listenShowEnglish: false,
+    listenShowingStats: false
   };
 
   const el = {};
@@ -48,7 +61,8 @@
 
   function cacheElements() {
     const ids = [
-      "cacheStatusBtn", "cacheStatusText", "installBtn", "themeToggleBtn", "settingsBtn",
+      "listenModeBtn", "cacheStatusBtn", "cacheStatusText", "cacheStatusShort",
+      "installBtn", "themeToggleBtn", "settingsBtn",
       "searchInput", "clearSearchBtn", "toggleFiltersBtn", "advancedFilters",
       "levelTabs", "posFilter", "topicFilter", "registerFilter", "changeFilter",
       "scriptFilter", "sortFilter", "resultsSummary", "bookmarksOnlyBtn", "bookmarkCount",
@@ -63,7 +77,15 @@
       "dialogPrevBtn", "dialogNextBtn", "dialogIndex",
       "settingsDialog", "settingsCloseBtn", "swDetailText", "cacheGrid",
       "refreshCacheBtn", "voiceWarning", "voiceSelect", "rateSlider", "rateValue",
-      "testVoiceBtn", "toast"
+      "testVoiceBtn", "toast",
+      "listenDialog", "listenLevelPill", "listenStatsToggleBtn", "listenStatsToggleLabel",
+      "listenCloseBtn", "listenPracticeView", "listenQueueInfo", "listenLevelProgress",
+      "listenCard", "listenWave", "listenPrompt", "listenPinyinBox", "listenPinyinText",
+      "listenEnglishBox", "listenEnglishText", "listenSpeakBtn", "listenRevealPinyinBtn",
+      "listenRevealEnglishBtn", "listenDontKnowBtn", "listenEasyBtn", "listenEasyInterval",
+      "listenStatsView", "statTotalReviews", "statSeenCards", "statEasyPct", "statMissPct",
+      "statRatioCaption", "ratioEasyBar", "ratioMissBar", "statChartTotal",
+      "statChartContainer", "statLevelsList", "listenResetStatsBtn"
     ];
     for (const id of ids) {
       el[id] = document.getElementById(id);
@@ -76,6 +98,23 @@
       state.bookmarks = new Set(Array.isArray(savedBookmarks) ? savedBookmarks : []);
     } catch {
       state.bookmarks = new Set();
+    }
+
+    try {
+      const savedSrs = JSON.parse(localStorage.getItem(STORAGE_KEYS.srs) || "{}");
+      state.srs = savedSrs && typeof savedSrs === "object" ? savedSrs : {};
+    } catch {
+      state.srs = {};
+    }
+
+    try {
+      const savedStats = JSON.parse(localStorage.getItem(STORAGE_KEYS.srsStats) || "{}");
+      state.srsStats = {
+        totalReviews: Number(savedStats.totalReviews) || 0,
+        easyByDay: savedStats.easyByDay && typeof savedStats.easyByDay === "object" ? savedStats.easyByDay : {}
+      };
+    } catch {
+      state.srsStats = { totalReviews: 0, easyByDay: {} };
     }
 
     const savedTheme = localStorage.getItem(STORAGE_KEYS.theme);
@@ -657,6 +696,9 @@
       state.activeSpeakBtn = triggerBtn;
       triggerBtn.classList.add("speaking");
     }
+    if (triggerBtn === el.listenSpeakBtn && el.listenWave) {
+      el.listenWave.classList.add("playing");
+    }
 
     utterance.onend = () => clearActiveSpeakBtn();
     utterance.onerror = (ev) => {
@@ -674,12 +716,16 @@
       state.activeSpeakBtn.classList.remove("speaking");
       state.activeSpeakBtn = null;
     }
+    if (el.listenWave) {
+      el.listenWave.classList.remove("playing");
+    }
   }
 
   // Service Worker & Offline Cache Management
   async function registerServiceWorker() {
     if (!("serviceWorker" in navigator)) {
       el.cacheStatusText.textContent = "No SW";
+      if (el.cacheStatusShort) el.cacheStatusShort.textContent = "—";
       el.swDetailText.textContent = "Service Workers are not supported in this browser.";
       return;
     }
@@ -700,6 +746,7 @@
       await updateCacheStatusUI();
     } catch (err) {
       el.cacheStatusText.textContent = "Online only";
+      if (el.cacheStatusShort) el.cacheStatusShort.textContent = "Web";
       el.swDetailText.textContent = "Service worker registration failed. Serve over localhost or HTTPS for offline caching.";
     }
   }
@@ -730,12 +777,15 @@
 
     if (allCached) {
       el.cacheStatusText.textContent = online ? `Offline Ready (${count}/${total})` : `Offline Mode`;
+      if (el.cacheStatusShort) el.cacheStatusShort.textContent = `${count}/${total}`;
       el.swDetailText.textContent = `All ${total} HSK 3.0 JSON datasets (${state.allWords.length.toLocaleString()} words) are statically cached locally in "${DATA_CACHE_NAME}".`;
     } else if (count > 0) {
       el.cacheStatusText.textContent = `Cached ${count}/${total}`;
+      if (el.cacheStatusShort) el.cacheStatusShort.textContent = `${count}/${total}`;
       el.swDetailText.textContent = `${count} of ${total} HSK JSON files are cached locally so far.`;
     } else {
       el.cacheStatusText.textContent = online ? "Caching…" : "Offline";
+      if (el.cacheStatusShort) el.cacheStatusShort.textContent = online ? "…" : "Off";
       el.swDetailText.textContent = "Pre-caching HSK 3.0 JSON files in the background…";
     }
 
@@ -797,6 +847,318 @@
     el.bookmarksOnlyBtn.setAttribute("aria-pressed", "false");
     updateActiveLevelTab();
     applyFilters();
+  }
+
+  // ============================================
+  // Listening Practice & Spaced Repetition (SRS)
+  // ============================================
+  function todayKey(offsetDays = 0) {
+    const d = new Date(Date.now() + offsetDays * DAY_MS);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
+  function saveSrs() {
+    try {
+      localStorage.setItem(STORAGE_KEYS.srs, JSON.stringify(state.srs));
+      localStorage.setItem(STORAGE_KEYS.srsStats, JSON.stringify(state.srsStats));
+    } catch {
+      // ignore quota errors
+    }
+  }
+
+  function getListeningPool() {
+    return state.allWords
+      .filter((w) => w.example_zh && w.example_zh.trim().length > 0)
+      .sort((a, b) => a._levelOrder - b._levelOrder || a.no - b.no);
+  }
+
+  function computeLevelProgression(pool) {
+    const map = {};
+    for (const lvl of LEVELS) {
+      map[lvl] = { level: lvl, order: lvl === "7-9" ? 7 : Number(lvl), total: 0, seen: 0, easy: 0, miss: 0 };
+    }
+    for (const w of pool) {
+      const bucket = map[String(w.level)];
+      if (!bucket) continue;
+      bucket.total++;
+      const entry = state.srs[w.id];
+      if (entry) {
+        bucket.seen++;
+        if (entry.lastResult === "easy") bucket.easy++;
+        else if (entry.lastResult === "miss") bucket.miss++;
+      }
+    }
+
+    // Unlock the next level once >= 70% of current level is recalled easily (or all seen)
+    let unlockedOrder = 1;
+    for (const lvl of LEVELS) {
+      const b = map[lvl];
+      const mastery = b.total > 0 ? b.easy / b.total : 1;
+      if (b.order === unlockedOrder && b.total > 0 && (mastery >= LEVEL_UNLOCK_RATIO || b.seen === b.total)) {
+        if (unlockedOrder < 7) unlockedOrder++;
+      }
+    }
+    return { map, unlockedOrder };
+  }
+
+  function getNextEasyIntervalDays(entry) {
+    const reps = entry ? entry.reps || 0 : 0;
+    const prev = entry ? entry.interval || 0 : 0;
+    const ease = entry ? entry.ease || 2.3 : 2.3;
+    if (reps === 0) return 1;
+    if (reps === 1) return 3;
+    return Math.min(180, Math.max(prev + 1, Math.round(prev * ease)));
+  }
+
+  function formatIntervalLabel(days) {
+    if (days === 1) return "In 1 day";
+    if (days < 30) return `In ${days} days`;
+    const months = Math.round(days / 30);
+    return months === 1 ? "In ~1 mo" : `In ~${months} mos`;
+  }
+
+  function pickNextListeningCard() {
+    const pool = getListeningPool();
+    if (pool.length === 0) return { card: null, dueCount: 0, unlockedOrder: 1, progMap: {} };
+
+    const now = Date.now();
+    const { map: progMap, unlockedOrder } = computeLevelProgression(pool);
+    const excludeId = state.listenLastCardId;
+
+    // 1. Due review cards (prioritize missed cards, then oldest due)
+    const dueCards = [];
+    for (const w of pool) {
+      const entry = state.srs[w.id];
+      if (entry && entry.due <= now) {
+        dueCards.push({ word: w, entry });
+      }
+    }
+    dueCards.sort((a, b) => {
+      const aMiss = a.entry.lastResult === "miss" ? 0 : 1;
+      const bMiss = b.entry.lastResult === "miss" ? 0 : 1;
+      if (aMiss !== bMiss) return aMiss - bMiss;
+      return a.entry.due - b.entry.due;
+    });
+
+    const dueFiltered = dueCards.filter((item) => item.word.id !== excludeId);
+    if (dueFiltered.length > 0) {
+      return { card: dueFiltered[0].word, dueCount: dueCards.length, unlockedOrder, progMap };
+    }
+
+    // 2. Unseen card from the lowest HSK level up to the unlocked level
+    const unseenUnlocked = pool.find((w) => w._levelOrder <= unlockedOrder && !state.srs[w.id] && w.id !== excludeId);
+    if (unseenUnlocked) {
+      return { card: unseenUnlocked, dueCount: dueCards.length, unlockedOrder, progMap };
+    }
+
+    // 3. Any unseen card from higher levels
+    const unseenAny = pool.find((w) => !state.srs[w.id] && w.id !== excludeId);
+    if (unseenAny) {
+      return { card: unseenAny, dueCount: dueCards.length, unlockedOrder, progMap };
+    }
+
+    // 4. Fallback: soonest due card (excluding last card when possible)
+    const byDue = pool
+      .filter((w) => w.id !== excludeId)
+      .sort((a, b) => (state.srs[a.id]?.due || 0) - (state.srs[b.id]?.due || 0));
+    return { card: byDue[0] || pool[0], dueCount: dueCards.length, unlockedOrder, progMap };
+  }
+
+  function openListeningModal() {
+    if (state.allWords.length === 0) {
+      showToast("Vocabulary is still loading. Try again in a moment.");
+      return;
+    }
+    state.listenShowingStats = false;
+    el.listenPracticeView.classList.remove("hidden");
+    el.listenStatsView.classList.add("hidden");
+    el.listenStatsToggleBtn.setAttribute("aria-pressed", "false");
+    el.listenStatsToggleLabel.textContent = "Stats";
+
+    if (!el.listenDialog.open) {
+      el.listenDialog.showModal();
+    }
+    loadNextListeningCard(true);
+  }
+
+  function loadNextListeningCard(autoPlay = true) {
+    const { card, dueCount, unlockedOrder, progMap } = pickNextListeningCard();
+    if (!card) {
+      showToast("No example phrases available.");
+      return;
+    }
+
+    state.listenCard = card;
+    state.listenShowPinyin = false;
+    state.listenShowEnglish = false;
+
+    const lvlKey = String(card.level);
+    const lvlInfo = progMap[lvlKey] || { easy: 0, total: 0 };
+    const entry = state.srs[card.id];
+    const nextDays = getNextEasyIntervalDays(entry);
+
+    el.listenLevelPill.textContent = levelLabel(card.level);
+    el.listenQueueInfo.textContent = entry
+      ? `Due: ${dueCount} · Review`
+      : `Due: ${dueCount} · New (${levelLabel(unlockedOrder === 7 ? "7-9" : String(unlockedOrder))})`;
+    el.listenLevelProgress.textContent = `${levelLabel(card.level)}: ${lvlInfo.easy}/${lvlInfo.total}`;
+
+    el.listenPinyinText.textContent = card.example_pinyin || "(No pinyin available)";
+    el.listenEnglishText.textContent = card.example_en || "(No translation available)";
+    el.listenPinyinBox.classList.add("hidden");
+    el.listenEnglishBox.classList.add("hidden");
+    el.listenRevealPinyinBtn.setAttribute("aria-pressed", "false");
+    el.listenRevealPinyinBtn.querySelector("span").textContent = "Reveal Pinyin";
+    el.listenRevealEnglishBtn.setAttribute("aria-pressed", "false");
+    el.listenRevealEnglishBtn.querySelector("span").textContent = "Reveal English";
+    el.listenPrompt.textContent = "Listen carefully to the phrase";
+    el.listenEasyInterval.textContent = formatIntervalLabel(nextDays);
+
+    if (autoPlay) {
+      // Short delay so modal open / card swap settles smoothly on iOS Safari
+      setTimeout(() => {
+        if (el.listenDialog.open && !state.listenShowingStats && state.listenCard && state.listenCard.id === card.id) {
+          speakText(card.example_zh, state.speechRate, el.listenSpeakBtn);
+        }
+      }, 120);
+    }
+  }
+
+  function recordListeningResult(result) {
+    const card = state.listenCard;
+    if (!card) return;
+
+    const now = Date.now();
+    const prev = state.srs[card.id] || { reps: 0, interval: 0, ease: 2.3, due: 0, lastResult: null };
+
+    if (result === "easy") {
+      const interval = getNextEasyIntervalDays(prev);
+      state.srs[card.id] = {
+        reps: (prev.reps || 0) + 1,
+        interval,
+        ease: Math.min(2.8, Number(((prev.ease || 2.3) + 0.08).toFixed(2))),
+        due: now + interval * DAY_MS,
+        lastResult: "easy"
+      };
+      const key = todayKey(0);
+      state.srsStats.easyByDay[key] = (state.srsStats.easyByDay[key] || 0) + 1;
+    } else {
+      state.srs[card.id] = {
+        reps: 0,
+        interval: 0,
+        ease: Math.max(1.3, Number(((prev.ease || 2.3) - 0.15).toFixed(2))),
+        due: now + 2 * 60 * 1000,
+        lastResult: "miss"
+      };
+    }
+
+    state.srsStats.totalReviews = (state.srsStats.totalReviews || 0) + 1;
+    state.listenLastCardId = card.id;
+    saveSrs();
+    loadNextListeningCard(true);
+  }
+
+  function toggleListeningStatsView() {
+    state.listenShowingStats = !state.listenShowingStats;
+    el.listenPracticeView.classList.toggle("hidden", state.listenShowingStats);
+    el.listenStatsView.classList.toggle("hidden", !state.listenShowingStats);
+    el.listenStatsToggleBtn.setAttribute("aria-pressed", String(state.listenShowingStats));
+    el.listenStatsToggleLabel.textContent = state.listenShowingStats ? "Practice" : "Stats";
+
+    if (state.listenShowingStats) {
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      clearActiveSpeakBtn();
+      renderListeningStats();
+    }
+  }
+
+  function renderListeningStats() {
+    const pool = getListeningPool();
+    const { map: progMap, unlockedOrder } = computeLevelProgression(pool);
+
+    const seenEntries = Object.values(state.srs);
+    const seenCount = seenEntries.length;
+    const easyCount = seenEntries.filter((e) => e.lastResult === "easy").length;
+    const missCount = seenEntries.filter((e) => e.lastResult === "miss").length;
+
+    const easyPct = seenCount > 0 ? Math.round((easyCount / seenCount) * 100) : 0;
+    const missPct = seenCount > 0 ? Math.round((missCount / seenCount) * 100) : 0;
+
+    el.statTotalReviews.textContent = (state.srsStats.totalReviews || 0).toLocaleString();
+    el.statSeenCards.textContent = seenCount.toLocaleString();
+    el.statEasyPct.textContent = `${easyPct}%`;
+    el.statMissPct.textContent = `${missPct}%`;
+    el.statRatioCaption.textContent = `${easyCount.toLocaleString()} easy · ${missCount.toLocaleString()} don’t know`;
+    el.ratioEasyBar.style.width = `${easyPct}%`;
+    el.ratioMissBar.style.width = `${missPct}%`;
+
+    // Render last 14 days easy recall SVG bar chart
+    const days = [];
+    let fourteenTotal = 0;
+    for (let i = -13; i <= 0; i++) {
+      const key = todayKey(i);
+      const count = state.srsStats.easyByDay[key] || 0;
+      fourteenTotal += count;
+      const parts = key.split("-");
+      days.push({ key, label: `${Number(parts[1])}/${Number(parts[2])}`, count });
+    }
+    el.statChartTotal.textContent = `${fourteenTotal} in 14d`;
+
+    const maxCount = Math.max(1, ...days.map((d) => d.count));
+    const svgW = 420;
+    const svgH = 128;
+    const padTop = 18;
+    const padBottom = 22;
+    const chartH = svgH - padTop - padBottom;
+    const slotW = svgW / days.length;
+    const barW = Math.max(10, slotW - 8);
+
+    const barsSvg = days.map((d, idx) => {
+      const x = idx * slotW + (slotW - barW) / 2;
+      const h = d.count > 0 ? Math.max(4, Math.round((d.count / maxCount) * chartH)) : 2;
+      const y = padTop + chartH - h;
+      const fill = d.count > 0 ? "var(--jade)" : "var(--border)";
+      const showLabel = idx === 0 || idx === 6 || idx === 13;
+      const valText = d.count > 0
+        ? `<text x="${(x + barW / 2).toFixed(1)}" y="${(y - 4).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="700" fill="var(--ink-muted)">${d.count}</text>`
+        : "";
+      const dateText = showLabel
+        ? `<text x="${(x + barW / 2).toFixed(1)}" y="${svgH - 5}" text-anchor="middle" font-size="9.5" fill="var(--ink-subtle)">${d.label}</text>`
+        : "";
+      return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h}" rx="3" fill="${fill}"><title>${d.key}: ${d.count} easy</title></rect>${valText}${dateText}`;
+    }).join("");
+
+    el.statChartContainer.innerHTML =
+      `<svg class="stats-chart-svg" viewBox="0 0 ${svgW} ${svgH}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Easy recall count per day over the last 14 days">
+        <line x1="0" y1="${padTop + chartH}" x2="${svgW}" y2="${padTop + chartH}" stroke="var(--border)" stroke-width="1"/>
+        ${barsSvg}
+      </svg>`;
+
+    // Level progression bars
+    el.statLevelsList.innerHTML = LEVELS.map((lvl) => {
+      const b = progMap[lvl];
+      const pct = b.total > 0 ? Math.round((b.easy / b.total) * 100) : 0;
+      const unlocked = b.order <= unlockedOrder;
+      return `
+        <div class="stat-level-row">
+          <span class="stat-level-name ${unlocked ? "" : "locked"}">${levelLabel(lvl)}</span>
+          <div class="stat-level-track"><div class="stat-level-fill" style="width:${pct}%"></div></div>
+          <span class="stat-level-count">${b.easy}/${b.total}</span>
+        </div>`;
+    }).join("");
+  }
+
+  function resetListeningProgress() {
+    if (!window.confirm("Reset all listening practice SRS progress and review stats?")) return;
+    state.srs = {};
+    state.srsStats = { totalReviews: 0, easyByDay: {} };
+    state.listenLastCardId = null;
+    saveSrs();
+    renderListeningStats();
+    showToast("Listening progress reset.");
   }
 
   function bindEvents() {
@@ -969,13 +1331,49 @@
         if (e.key === "ArrowRight" && state.dialogIndex < state.filteredWords.length - 1) openWordDialog(state.dialogIndex + 1);
         return;
       }
-      if (el.settingsDialog.open) return;
+      if (el.settingsDialog.open || el.listenDialog.open) return;
 
       if (e.key === "/" && document.activeElement !== el.searchInput && document.activeElement.tagName !== "SELECT") {
         e.preventDefault();
         el.searchInput.focus();
       }
     });
+
+    // Listening practice modal events
+    el.listenModeBtn.addEventListener("click", openListeningModal);
+    el.listenCloseBtn.addEventListener("click", () => {
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      clearActiveSpeakBtn();
+      el.listenDialog.close();
+    });
+    el.listenDialog.addEventListener("click", (e) => {
+      if (e.target === el.listenDialog) {
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+        clearActiveSpeakBtn();
+        el.listenDialog.close();
+      }
+    });
+    el.listenStatsToggleBtn.addEventListener("click", toggleListeningStatsView);
+    el.listenSpeakBtn.addEventListener("click", () => {
+      if (state.listenCard && state.listenCard.example_zh) {
+        speakText(state.listenCard.example_zh, state.speechRate, el.listenSpeakBtn);
+      }
+    });
+    el.listenRevealPinyinBtn.addEventListener("click", () => {
+      state.listenShowPinyin = !state.listenShowPinyin;
+      el.listenPinyinBox.classList.toggle("hidden", !state.listenShowPinyin);
+      el.listenRevealPinyinBtn.setAttribute("aria-pressed", String(state.listenShowPinyin));
+      el.listenRevealPinyinBtn.querySelector("span").textContent = state.listenShowPinyin ? "Hide Pinyin" : "Reveal Pinyin";
+    });
+    el.listenRevealEnglishBtn.addEventListener("click", () => {
+      state.listenShowEnglish = !state.listenShowEnglish;
+      el.listenEnglishBox.classList.toggle("hidden", !state.listenShowEnglish);
+      el.listenRevealEnglishBtn.setAttribute("aria-pressed", String(state.listenShowEnglish));
+      el.listenRevealEnglishBtn.querySelector("span").textContent = state.listenShowEnglish ? "Hide English" : "Reveal English";
+    });
+    el.listenDontKnowBtn.addEventListener("click", () => recordListeningResult("miss"));
+    el.listenEasyBtn.addEventListener("click", () => recordListeningResult("easy"));
+    el.listenResetStatsBtn.addEventListener("click", resetListeningProgress);
 
     // Install prompt & connectivity listeners
     window.addEventListener("beforeinstallprompt", (e) => {

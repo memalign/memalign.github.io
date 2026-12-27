@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#c24136">
-  <meta name="description" content="Offline-capable HSK 3.0 Mandarin vocabulary lexicon with instant search, filtering, and speech playback.">
+  <meta name="description" content="Offline-capable HSK 3.0 Mandarin vocabulary lexicon with instant search, filtering, listening practice, and speech playback.">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="HSK 3.0">
@@ -26,9 +26,18 @@
       </div>
 
       <div class="header-actions">
+        <button id="listenModeBtn" class="listen-launch-btn" type="button" title="Start listening practice flashcards" aria-label="Listening practice">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 18v-6a9 9 0 0 1 18 0v6"/>
+            <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>
+          </svg>
+          <span>Listen</span>
+        </button>
+
         <button id="cacheStatusBtn" class="status-pill" type="button" title="Offline cache status & audio settings">
           <span class="status-dot" aria-hidden="true"></span>
-          <span id="cacheStatusText">Caching…</span>
+          <span id="cacheStatusText" class="status-text-full">Caching…</span>
+          <span id="cacheStatusShort" class="status-text-short">…</span>
         </button>
 
         <button id="installBtn" class="icon-btn hidden" type="button" title="Install app" aria-label="Install app">
@@ -70,7 +79,7 @@
           <input
             id="searchInput"
             type="search"
-            placeholder="Search hanzi, pinyin (e.g. nihao, nǐ hǎo, ni3 hao3), English, or topic…"
+            placeholder="Hanzi, pinyin, or English…"
             autocomplete="off"
             spellcheck="false"
             aria-label="Search vocabulary"
@@ -331,6 +340,143 @@
           licensed under CC BY 4.0. Official word list sourced from CLEC, 《中文水平考试 HSK 考试大纲》 (November 2025).
         </p>
       </section>
+    </div>
+  </dialog>
+
+  <!-- Listening Practice Modal (single-viewport flashcard + stats) -->
+  <dialog id="listenDialog" class="listen-dialog" aria-labelledby="listenTitle">
+    <div class="listen-header">
+      <div class="listen-header-left">
+        <h2 id="listenTitle" class="listen-title">Listening Practice</h2>
+        <span id="listenLevelPill" class="listen-level-pill">HSK 1</span>
+      </div>
+      <div class="listen-header-actions">
+        <button id="listenStatsToggleBtn" class="mini-btn listen-stats-btn" type="button" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="20" x2="18" y2="10"/>
+            <line x1="12" y1="20" x2="12" y2="4"/>
+            <line x1="6" y1="20" x2="6" y2="14"/>
+          </svg>
+          <span id="listenStatsToggleLabel">Stats</span>
+        </button>
+        <button id="listenCloseBtn" class="icon-btn" type="button" aria-label="Close listening practice">&times;</button>
+      </div>
+    </div>
+
+    <!-- Flashcard Practice View -->
+    <div id="listenPracticeView" class="listen-practice-view">
+      <div class="listen-meta-bar">
+        <span id="listenQueueInfo">Due: 0 · New</span>
+        <span id="listenLevelProgress">HSK 1: 0/300</span>
+      </div>
+
+      <div class="listen-card" id="listenCard">
+        <div class="listen-audio-stage">
+          <div class="listen-wave" id="listenWave" aria-hidden="true">
+            <span class="wave-ring"></span>
+            <span class="wave-ring"></span>
+            <div class="listen-speaker-core">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+              </svg>
+            </div>
+          </div>
+          <p id="listenPrompt" class="listen-prompt">Listen carefully to the phrase</p>
+        </div>
+
+        <div class="listen-reveals">
+          <div id="listenPinyinBox" class="listen-reveal-box hidden">
+            <span class="reveal-label">Pinyin</span>
+            <p id="listenPinyinText" class="reveal-pinyin"></p>
+          </div>
+          <div id="listenEnglishBox" class="listen-reveal-box hidden">
+            <span class="reveal-label">English</span>
+            <p id="listenEnglishText" class="reveal-english"></p>
+          </div>
+        </div>
+
+        <div class="listen-card-actions">
+          <button id="listenSpeakBtn" class="speak-btn primary-speak listen-action-btn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            </svg>
+            <span>Speak</span>
+          </button>
+          <button id="listenRevealPinyinBtn" class="speak-btn listen-action-btn" type="button" aria-pressed="false">
+            <span>Reveal Pinyin</span>
+          </button>
+          <button id="listenRevealEnglishBtn" class="speak-btn listen-action-btn" type="button" aria-pressed="false">
+            <span>Reveal English</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="listen-recall-bar">
+        <button id="listenDontKnowBtn" class="recall-btn recall-miss" type="button">
+          <span class="recall-title">Don’t Know</span>
+          <span class="recall-sub">Review soon</span>
+        </button>
+        <button id="listenEasyBtn" class="recall-btn recall-easy" type="button">
+          <span class="recall-title">Easy Recall</span>
+          <span class="recall-sub" id="listenEasyInterval">In 1 day</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Stats View -->
+    <div id="listenStatsView" class="listen-stats-view hidden">
+      <div class="stats-kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">Total Reviewed</span>
+          <strong id="statTotalReviews" class="kpi-value">0</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Cards Seen</span>
+          <strong id="statSeenCards" class="kpi-value">0</strong>
+        </div>
+        <div class="kpi-card kpi-easy">
+          <span class="kpi-label">Easy Recall</span>
+          <strong id="statEasyPct" class="kpi-value">0%</strong>
+        </div>
+        <div class="kpi-card kpi-miss">
+          <span class="kpi-label">Don’t Know</span>
+          <strong id="statMissPct" class="kpi-value">0%</strong>
+        </div>
+      </div>
+
+      <div class="stats-block">
+        <div class="stats-block-head">
+          <h3>Seen Cards Breakdown</h3>
+          <span id="statRatioCaption" class="stats-caption">0 easy · 0 don’t know</span>
+        </div>
+        <div class="ratio-bar" aria-label="Easy recall vs don't know ratio">
+          <div id="ratioEasyBar" class="ratio-seg ratio-easy" style="width: 0%"></div>
+          <div id="ratioMissBar" class="ratio-seg ratio-miss" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="stats-block">
+        <div class="stats-block-head">
+          <h3>Easy Recall Over Time (14 days)</h3>
+          <span id="statChartTotal" class="stats-caption">0 total</span>
+        </div>
+        <div id="statChartContainer" class="stats-chart-wrap" aria-label="Easy recall count over the last 14 days"></div>
+      </div>
+
+      <div class="stats-block">
+        <div class="stats-block-head">
+          <h3>HSK Level Progression</h3>
+          <span class="stats-caption">70% easy unlocks next</span>
+        </div>
+        <div id="statLevelsList" class="stat-levels-list"></div>
+      </div>
+
+      <div class="stats-footer-actions">
+        <button id="listenResetStatsBtn" class="text-btn" type="button">Reset Listening Progress</button>
+      </div>
     </div>
   </dialog>
 
