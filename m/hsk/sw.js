@@ -1,4 +1,4 @@
-const CACHE_VERSION = "hsk3-lexicon-v3";
+const CACHE_VERSION = "hsk3-lexicon-v5";
 const DATA_CACHE_VERSION = "hsk3-data-v2026-11-7";
 
 const APP_SHELL = [
@@ -8,7 +8,11 @@ const APP_SHELL = [
   "./app.js",
   "./manifest.json",
   "./icons/icon.svg",
-  "./icons/icon-maskable.svg"
+  "./icons/icon-maskable.svg",
+  "./icons/apple-touch-icon.png",
+  "./icons/icon-192.png",
+  "./icons/icon-512.png",
+  "./icons/favicon-32.png"
 ];
 
 const DATA_FILES = [

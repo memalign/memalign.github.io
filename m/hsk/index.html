@@ -10,8 +10,9 @@
   <meta name="apple-mobile-web-app-title" content="HSK 3.0">
   <title>HSK 3.0 Offline Lexicon</title>
   <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
-  <link rel="apple-touch-icon" href="./icons/icon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
@@ -71,7 +72,7 @@
   <main class="container main-content">
     <section class="search-panel" aria-label="Search and filter vocabulary">
       <div class="search-row">
-        <div class="search-input-wrap">
+        <form id="searchForm" class="search-input-wrap" action="#" role="search">
           <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="11" cy="11" r="8"/>
             <path d="m21 21-4.3-4.3"/>
@@ -79,6 +80,7 @@
           <input
             id="searchInput"
             type="search"
+            enterkeyhint="search"
             placeholder="Hanzi, pinyin, or English…"
             autocomplete="off"
             spellcheck="false"
@@ -86,7 +88,7 @@
           >
           <kbd class="search-kbd" aria-hidden="true">/</kbd>
           <button id="clearSearchBtn" class="clear-search-btn hidden" type="button" aria-label="Clear search">&times;</button>
-        </div>
+        </form>
         <button id="toggleFiltersBtn" class="secondary-btn" type="button" aria-expanded="true" aria-controls="advancedFilters">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
@@ -198,14 +200,6 @@
     </div>
   </main>
 
-  <footer class="site-footer container">
-    <p>
-      HSK 3.0 word data: <strong>hsk3-vocabulary</strong> by Yujay (CC BY 4.0) ·
-      Word list from CLEC, 《中文水平考试 HSK 考试大纲》 (2025/2026 syllabus).
-      Runs 100% locally in your browser with no external dependencies.
-    </p>
-  </footer>
-
   <!-- Word Detail Modal -->
   <dialog id="wordDialog" class="word-dialog" aria-labelledby="dialogHanzi">
     <div class="dialog-header">
@@ -242,8 +236,11 @@
           <button id="dialogSpeakSlowBtn" class="speak-btn" type="button">
             <span>0.65× Slow</span>
           </button>
-          <button id="dialogCopyBtn" class="speak-btn" type="button" title="Copy word details">
-            <span>Copy</span>
+          <button id="dialogCopyHanziBtn" class="speak-btn" type="button" title="Copy hanzi">
+            <span>Copy Hanzi</span>
+          </button>
+          <button id="dialogCopyPinyinBtn" class="speak-btn" type="button" title="Copy pinyin">
+            <span>Copy Pinyin</span>
           </button>
         </div>
       </div>
@@ -383,7 +380,7 @@
               </svg>
             </div>
           </div>
-          <p id="listenPrompt" class="listen-prompt">Listen carefully to the phrase</p>
+          <p id="listenPrompt" class="listen-prompt">Listen carefully · tap card to show all</p>
         </div>
 
         <div class="listen-reveals">
@@ -406,10 +403,10 @@
             <span>Speak</span>
           </button>
           <button id="listenRevealPinyinBtn" class="speak-btn listen-action-btn" type="button" aria-pressed="false">
-            <span>Reveal Pinyin</span>
+            <span>Show Pinyin</span>
           </button>
           <button id="listenRevealEnglishBtn" class="speak-btn listen-action-btn" type="button" aria-pressed="false">
-            <span>Reveal English</span>
+            <span>Show English</span>
           </button>
         </div>
       </div>
@@ -472,6 +469,18 @@
           <span class="stats-caption">70% easy unlocks next</span>
         </div>
         <div id="statLevelsList" class="stat-levels-list"></div>
+      </div>
+
+      <div class="stats-block">
+        <div class="stats-block-head">
+          <h3>Backup &amp; Restore</h3>
+          <span class="stats-caption">JSON file</span>
+        </div>
+        <div class="stats-backup-actions">
+          <button id="listenExportBtn" class="secondary-btn" type="button">Export Data</button>
+          <button id="listenImportBtn" class="secondary-btn" type="button">Import Data</button>
+          <input id="listenImportInput" type="file" accept=".json,application/json" class="hidden" aria-label="Import listening practice JSON backup">
+        </div>
       </div>
 
       <div class="stats-footer-actions">

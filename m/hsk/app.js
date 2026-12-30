@@ -63,14 +63,14 @@
     const ids = [
       "listenModeBtn", "cacheStatusBtn", "cacheStatusText", "cacheStatusShort",
       "installBtn", "themeToggleBtn", "settingsBtn",
-      "searchInput", "clearSearchBtn", "toggleFiltersBtn", "advancedFilters",
+      "searchForm", "searchInput", "clearSearchBtn", "toggleFiltersBtn", "advancedFilters",
       "levelTabs", "posFilter", "topicFilter", "registerFilter", "changeFilter",
       "scriptFilter", "sortFilter", "resultsSummary", "bookmarksOnlyBtn", "bookmarkCount",
       "togglePinyinBtn", "toggleEnglishBtn", "resetFiltersBtn", "loadingBanner",
       "loadingText", "vocabGrid", "emptyState", "emptyResetBtn", "loadMoreWrap",
       "loadMoreBtn", "wordDialog", "dialogMeta", "dialogBookmarkBtn", "dialogCloseBtn",
       "dialogHanzi", "dialogTraditional", "dialogPinyin", "dialogPinyinNum",
-      "dialogSpeakWordBtn", "dialogSpeakSlowBtn", "dialogCopyBtn", "dialogEn",
+      "dialogSpeakWordBtn", "dialogSpeakSlowBtn", "dialogCopyHanziBtn", "dialogCopyPinyinBtn", "dialogEn",
       "dialogPosRow", "dialogExampleSection", "dialogClozeBtn", "dialogSpeakExampleBtn",
       "dialogSpeakExampleSlowBtn", "dialogExampleZh", "dialogExamplePinyin", "dialogExampleEn",
       "dialogToneList", "dialogChars", "dialogTagsSection", "dialogTags",
@@ -85,7 +85,8 @@
       "listenRevealEnglishBtn", "listenDontKnowBtn", "listenEasyBtn", "listenEasyInterval",
       "listenStatsView", "statTotalReviews", "statSeenCards", "statEasyPct", "statMissPct",
       "statRatioCaption", "ratioEasyBar", "ratioMissBar", "statChartTotal",
-      "statChartContainer", "statLevelsList", "listenResetStatsBtn"
+      "statChartContainer", "statLevelsList", "listenExportBtn", "listenImportBtn",
+      "listenImportInput", "listenResetStatsBtn"
     ];
     for (const id of ids) {
       el[id] = document.getElementById(id);
@@ -1011,10 +1012,10 @@
     el.listenPinyinBox.classList.add("hidden");
     el.listenEnglishBox.classList.add("hidden");
     el.listenRevealPinyinBtn.setAttribute("aria-pressed", "false");
-    el.listenRevealPinyinBtn.querySelector("span").textContent = "Reveal Pinyin";
+    el.listenRevealPinyinBtn.querySelector("span").textContent = "Show Pinyin";
     el.listenRevealEnglishBtn.setAttribute("aria-pressed", "false");
-    el.listenRevealEnglishBtn.querySelector("span").textContent = "Reveal English";
-    el.listenPrompt.textContent = "Listen carefully to the phrase";
+    el.listenRevealEnglishBtn.querySelector("span").textContent = "Show English";
+    el.listenPrompt.textContent = "Listen carefully · tap card to show all";
     el.listenEasyInterval.textContent = formatIntervalLabel(nextDays);
 
     if (autoPlay) {
@@ -1151,6 +1152,77 @@
     }).join("");
   }
 
+  function showAllListeningReveals() {
+    if (!state.listenCard) return;
+    if (!state.listenShowPinyin) {
+      state.listenShowPinyin = true;
+      el.listenPinyinBox.classList.remove("hidden");
+      el.listenRevealPinyinBtn.setAttribute("aria-pressed", "true");
+      el.listenRevealPinyinBtn.querySelector("span").textContent = "Hide Pinyin";
+    }
+    if (!state.listenShowEnglish) {
+      state.listenShowEnglish = true;
+      el.listenEnglishBox.classList.remove("hidden");
+      el.listenRevealEnglishBtn.setAttribute("aria-pressed", "true");
+      el.listenRevealEnglishBtn.querySelector("span").textContent = "Hide English";
+    }
+  }
+
+  function exportListeningData() {
+    const payload = {
+      format: "hsk3-listening-backup",
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      srs: state.srs,
+      srsStats: state.srsStats
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `hsk3_listening_backup_${todayKey(0)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast("Exported listening practice backup.");
+  }
+
+  async function importListeningData(file) {
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      if (!parsed || typeof parsed !== "object" || !parsed.srs || typeof parsed.srs !== "object") {
+        throw new Error("Invalid backup format");
+      }
+
+      const incomingCount = Object.keys(parsed.srs).length;
+      const existingCount = Object.keys(state.srs).length;
+      if (existingCount > 0) {
+        const ok = window.confirm(
+          `Import ${incomingCount} card(s) from backup? This will replace your current progress (${existingCount} card(s)).`
+        );
+        if (!ok) return;
+      }
+
+      state.srs = parsed.srs;
+      const rawStats = parsed.srsStats && typeof parsed.srsStats === "object" ? parsed.srsStats : {};
+      state.srsStats = {
+        totalReviews: Number(rawStats.totalReviews) || 0,
+        easyByDay: rawStats.easyByDay && typeof rawStats.easyByDay === "object" ? rawStats.easyByDay : {}
+      };
+      state.listenLastCardId = null;
+      saveSrs();
+      renderListeningStats();
+      showToast(`Imported ${incomingCount} card(s) successfully.`);
+    } catch {
+      showToast("Could not import file. Please select a valid listening backup JSON.");
+    } finally {
+      el.listenImportInput.value = "";
+    }
+  }
+
   function resetListeningProgress() {
     if (!window.confirm("Reset all listening practice SRS progress and review stats?")) return;
     state.srs = {};
@@ -1171,6 +1243,24 @@
         state.query = val;
         applyFilters();
       }, 90);
+    });
+
+    el.searchForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      clearTimeout(searchTimer);
+      state.query = el.searchInput.value;
+      applyFilters();
+      el.searchInput.blur();
+    });
+
+    el.searchInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        clearTimeout(searchTimer);
+        state.query = el.searchInput.value;
+        applyFilters();
+        el.searchInput.blur();
+      }
     });
 
     el.clearSearchBtn.addEventListener("click", () => {
@@ -1304,13 +1394,24 @@
       renderWordDialog();
     });
 
-    el.dialogCopyBtn.addEventListener("click", async () => {
+    el.dialogCopyHanziBtn.addEventListener("click", async () => {
       const w = state.filteredWords[state.dialogIndex];
       if (!w) return;
-      const text = `${w.hanzi} (${w.pinyin}) — ${w.en}${w.example_zh ? `\n${w.example_zh} — ${w.example_en}` : ""}`;
+      const text = state.script === "traditional" ? (w.traditional || w.hanzi) : w.hanzi;
       try {
         await navigator.clipboard.writeText(text);
-        showToast("Copied word & example to clipboard.");
+        showToast(`Copied hanzi: ${text}`);
+      } catch {
+        showToast("Clipboard permission unavailable.");
+      }
+    });
+
+    el.dialogCopyPinyinBtn.addEventListener("click", async () => {
+      const w = state.filteredWords[state.dialogIndex];
+      if (!w) return;
+      try {
+        await navigator.clipboard.writeText(w.pinyin || "");
+        showToast(`Copied pinyin: ${w.pinyin || ""}`);
       } catch {
         showToast("Clipboard permission unavailable.");
       }
@@ -1353,6 +1454,10 @@
         el.listenDialog.close();
       }
     });
+    el.listenCard.addEventListener("click", (e) => {
+      if (e.target.closest("button")) return;
+      showAllListeningReveals();
+    });
     el.listenStatsToggleBtn.addEventListener("click", toggleListeningStatsView);
     el.listenSpeakBtn.addEventListener("click", () => {
       if (state.listenCard && state.listenCard.example_zh) {
@@ -1363,16 +1468,22 @@
       state.listenShowPinyin = !state.listenShowPinyin;
       el.listenPinyinBox.classList.toggle("hidden", !state.listenShowPinyin);
       el.listenRevealPinyinBtn.setAttribute("aria-pressed", String(state.listenShowPinyin));
-      el.listenRevealPinyinBtn.querySelector("span").textContent = state.listenShowPinyin ? "Hide Pinyin" : "Reveal Pinyin";
+      el.listenRevealPinyinBtn.querySelector("span").textContent = state.listenShowPinyin ? "Hide Pinyin" : "Show Pinyin";
     });
     el.listenRevealEnglishBtn.addEventListener("click", () => {
       state.listenShowEnglish = !state.listenShowEnglish;
       el.listenEnglishBox.classList.toggle("hidden", !state.listenShowEnglish);
       el.listenRevealEnglishBtn.setAttribute("aria-pressed", String(state.listenShowEnglish));
-      el.listenRevealEnglishBtn.querySelector("span").textContent = state.listenShowEnglish ? "Hide English" : "Reveal English";
+      el.listenRevealEnglishBtn.querySelector("span").textContent = state.listenShowEnglish ? "Hide English" : "Show English";
     });
     el.listenDontKnowBtn.addEventListener("click", () => recordListeningResult("miss"));
     el.listenEasyBtn.addEventListener("click", () => recordListeningResult("easy"));
+    el.listenExportBtn.addEventListener("click", exportListeningData);
+    el.listenImportBtn.addEventListener("click", () => el.listenImportInput.click());
+    el.listenImportInput.addEventListener("change", () => {
+      const file = el.listenImportInput.files && el.listenImportInput.files[0];
+      if (file) importListeningData(file);
+    });
     el.listenResetStatsBtn.addEventListener("click", resetListeningProgress);
 
     // Install prompt & connectivity listeners

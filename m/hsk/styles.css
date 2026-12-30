@@ -81,7 +81,8 @@ body {
   width: 100%;
   max-width: 1220px;
   margin: 0 auto;
-  padding: 0 20px;
+  padding-left: max(20px, env(safe-area-inset-left, 0px));
+  padding-right: max(20px, env(safe-area-inset-right, 0px));
 }
 
 /* Header */
@@ -1306,7 +1307,8 @@ dialog[open] {
 /* Responsive */
 @media (max-width: 640px) {
   .container {
-    padding: 0 14px;
+    padding-left: max(14px, env(safe-area-inset-left, 0px));
+    padding-right: max(14px, env(safe-area-inset-right, 0px));
   }
 
   .header-inner {
@@ -1357,6 +1359,7 @@ dialog[open] {
 
   .main-content {
     padding-top: 20px;
+    padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px));
   }
 
   .search-panel {
@@ -1485,6 +1488,7 @@ dialog[open] {
   text-align: center;
   gap: 14px;
   overflow: hidden;
+  cursor: pointer;
 }
 
 .listen-audio-stage {
@@ -1831,6 +1835,12 @@ dialog[open] {
   text-align: right;
   color: var(--ink-muted);
   font-variant-numeric: tabular-nums;
+}
+
+.stats-backup-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
 }
 
 .stats-footer-actions {
