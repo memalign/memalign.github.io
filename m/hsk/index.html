@@ -316,9 +316,31 @@
 
       <section class="settings-section">
         <h3>Mandarin Speech Synthesis</h3>
+        <div class="piper-card">
+          <div class="piper-card-head">
+            <label class="piper-toggle-label" for="piperToggle">
+              <input id="piperToggle" type="checkbox">
+              <span>Use Piper Neural TTS (<code>huayan-medium</code>)</span>
+            </label>
+            <span id="piperStatusBadge" class="badge badge-pos">Off</span>
+          </div>
+          <p class="settings-desc piper-desc">
+            Optional offline neural voice (~102 MB one-time download, stored locally in your browser).
+            Automatically falls back to built-in browser TTS if not ready.
+          </p>
+          <p id="piperStatusText" class="piper-status-text">Off by default — built-in browser TTS active.</p>
+          <div id="piperProgressWrap" class="piper-progress-wrap hidden" aria-label="Piper download progress">
+            <div id="piperProgressBar" class="piper-progress-bar" style="width: 0%"></div>
+          </div>
+          <div class="piper-actions">
+            <button id="piperDownloadBtn" class="secondary-btn hidden" type="button">Download Assets</button>
+            <button id="piperPurgeBtn" class="text-btn hidden" type="button">Purge Downloaded Assets</button>
+          </div>
+        </div>
+
         <p id="voiceWarning" class="voice-warning hidden">No Chinese (zh) voice was detected in your browser. Install a Mandarin TTS voice in your OS settings to enable spoken audio.</p>
         <label class="filter-field">
-          <span>Preferred Voice</span>
+          <span>Browser Fallback Voice</span>
           <select id="voiceSelect"></select>
         </label>
         <label class="filter-field range-field">
@@ -491,6 +513,6 @@
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="./app.js" defer></script>
+  <script type="module" src="./app.js"></script>
 </body>
 </html>

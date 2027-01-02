@@ -1,5 +1,6 @@
-const CACHE_VERSION = "hsk3-lexicon-v5";
+const CACHE_VERSION = "hsk3-lexicon-v7";
 const DATA_CACHE_VERSION = "hsk3-data-v2026-11-7";
+const PIPER_ASSET_CACHE = "hsk3-piper-assets-v1";
 
 const APP_SHELL = [
   "./",
@@ -12,7 +13,16 @@ const APP_SHELL = [
   "./icons/apple-touch-icon.png",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
-  "./icons/favicon-32.png"
+  "./icons/favicon-32.png",
+  "./tts/base-engine.js",
+  "./tts/browser-tts.js",
+  "./tts/piper-tts.js",
+  "./tts/tts-manager.js",
+  "./tts/vendor/onnxruntime/ort-wasm-esm.js",
+  "./tts/vendor/onnxruntime/ort.wasm.min.js",
+  "./tts/vendor/piper/piper-tts-web.js",
+  "./tts/vendor/piper/piper-o91UDS6e.js",
+  "./tts/vendor/piper/voices_static-D_OtJDHM.js"
 ];
 
 const DATA_FILES = [
@@ -32,7 +42,6 @@ self.addEventListener("install", (event) => {
       await shellCache.addAll(APP_SHELL);
 
       const dataCache = await caches.open(DATA_CACHE_VERSION);
-      // Pre-cache all HSK JSON files statically for full offline usage
       await Promise.all(
         DATA_FILES.map(async (url) => {
           const existing = await dataCache.match(url);
@@ -51,7 +60,7 @@ self.addEventListener("install", (event) => {
 });
 
 self.addEventListener("activate", (event) => {
-  const validCaches = new Set([CACHE_VERSION, DATA_CACHE_VERSION]);
+  const validCaches = new Set([CACHE_VERSION, DATA_CACHE_VERSION, PIPER_ASSET_CACHE]);
   event.waitUntil(
     (async () => {
       const keys = await caches.keys();
@@ -70,7 +79,25 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
 
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return;
+
+  // Serve opted-in Piper WASM/runtime assets offline from PIPER_ASSET_CACHE (cross-origin)
+  if (url.origin !== self.location.origin) {
+    if (
+      url.href.includes("onnxruntime-web") ||
+      url.href.includes("piper-wasm") ||
+      url.href.includes("piper_phonemize")
+    ) {
+      event.respondWith(
+        (async () => {
+          const piperCache = await caches.open(PIPER_ASSET_CACHE);
+          const cached = await piperCache.match(request);
+          if (cached) return cached;
+          return fetch(request);
+        })()
+      );
+    }
+    return;
+  }
 
   const isDataRequest = url.pathname.includes("/data/hsk3_level_");
   const isNavRequest = request.mode === "navigate";
@@ -80,13 +107,11 @@ self.addEventListener("fetch", (event) => {
       const targetCacheName = isDataRequest ? DATA_CACHE_VERSION : CACHE_VERSION;
       const cache = await caches.open(targetCacheName);
 
-      // Cache-first strategy for static app shell & HSK JSON datasets
       const cached = await cache.match(request, { ignoreSearch: isNavRequest });
       if (cached) {
         return cached;
       }
 
-      // Fallback to network, and store valid responses in cache
       try {
         const networkResponse = await fetch(request);
         if (networkResponse && networkResponse.ok) {

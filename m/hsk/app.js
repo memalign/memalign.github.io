@@ -1,3 +1,7 @@
+import { TTSManager } from "./tts/tts-manager.js";
+import { BrowserTTSEngine } from "./tts/browser-tts.js";
+import { PiperTTSEngine } from "./tts/piper-tts.js";
+
 (() => {
   "use strict";
 
@@ -13,8 +17,15 @@
     rate: "hsk3_rate_v1",
     script: "hsk3_script_v1",
     srs: "hsk3_srs_v1",
-    srsStats: "hsk3_srs_stats_v1"
+    srsStats: "hsk3_srs_stats_v1",
+    ttsEngine: "hsk3_tts_engine_v1"
   };
+
+  const browserEngine = new BrowserTTSEngine();
+  const piperEngine = new PiperTTSEngine();
+  const ttsManager = new TTSManager({ fallbackEngineId: "browser", preferredEngineId: "browser" });
+  ttsManager.registerEngine(browserEngine);
+  ttsManager.registerEngine(piperEngine);
 
   const DAY_MS = 24 * 60 * 60 * 1000;
   const LEVEL_UNLOCK_RATIO = 0.7;
@@ -76,7 +87,9 @@
       "dialogToneList", "dialogChars", "dialogTagsSection", "dialogTags",
       "dialogPrevBtn", "dialogNextBtn", "dialogIndex",
       "settingsDialog", "settingsCloseBtn", "swDetailText", "cacheGrid",
-      "refreshCacheBtn", "voiceWarning", "voiceSelect", "rateSlider", "rateValue",
+      "refreshCacheBtn", "piperToggle", "piperStatusBadge", "piperStatusText",
+      "piperProgressWrap", "piperProgressBar", "piperDownloadBtn", "piperPurgeBtn",
+      "voiceWarning", "voiceSelect", "rateSlider", "rateValue",
       "testVoiceBtn", "toast",
       "listenDialog", "listenLevelPill", "listenStatsToggleBtn", "listenStatsToggleLabel",
       "listenCloseBtn", "listenPracticeView", "listenQueueInfo", "listenLevelProgress",
@@ -137,6 +150,14 @@
     }
 
     state.selectedVoiceURI = localStorage.getItem(STORAGE_KEYS.voice) || "";
+    browserEngine.setVoiceURI(state.selectedVoiceURI);
+
+    const savedEngine = localStorage.getItem(STORAGE_KEYS.ttsEngine);
+    if (savedEngine === "piper") {
+      ttsManager.setPreferredEngineId("piper");
+    } else {
+      ttsManager.setPreferredEngineId("browser");
+    }
     updateBookmarkCount();
   }
 
@@ -630,68 +651,145 @@
     el.dialogNextBtn.disabled = state.dialogIndex >= state.filteredWords.length - 1;
   }
 
-  // Speech Synthesis
+  // Speech Synthesis (modular TTSManager with dynamic fallback)
   function initVoices() {
-    if (!("speechSynthesis" in window)) {
+    if (!browserEngine.isSupported()) {
       el.voiceWarning.classList.remove("hidden");
       el.voiceWarning.textContent = "Speech Synthesis API is not supported in this browser.";
       el.voiceSelect.innerHTML = `<option value="">Unavailable</option>`;
-      return;
+    } else {
+      browserEngine.initVoices((zhVoices) => {
+        state.voices = zhVoices;
+        if (zhVoices.length === 0) {
+          el.voiceWarning.classList.remove("hidden");
+          el.voiceSelect.innerHTML = `<option value="">Default system voice (no zh voice found)</option>`;
+          return;
+        }
+        el.voiceWarning.classList.add("hidden");
+        el.voiceSelect.innerHTML = zhVoices
+          .map((v) => `<option value="${escapeAttr(v.voiceURI)}">${escapeHtml(v.name)} (${escapeHtml(v.lang)})</option>`)
+          .join("");
+        state.selectedVoiceURI = browserEngine.selectedVoiceURI;
+        el.voiceSelect.value = state.selectedVoiceURI;
+      });
     }
 
-    const load = () => {
-      const all = window.speechSynthesis.getVoices();
-      const zhVoices = all.filter((v) => v.lang && v.lang.toLowerCase().startsWith("zh"));
-      state.voices = zhVoices;
+    updatePiperUI();
 
-      if (zhVoices.length === 0) {
-        el.voiceWarning.classList.remove("hidden");
-        el.voiceSelect.innerHTML = `<option value="">Default system voice (no zh voice found)</option>`;
-        return;
-      }
-
-      el.voiceWarning.classList.add("hidden");
-      zhVoices.sort((a, b) => {
-        const score = (v) => (v.lang.toLowerCase() === "zh-cn" ? 0 : v.lang.toLowerCase().startsWith("zh-tw") ? 1 : 2);
-        return score(a) - score(b) || a.name.localeCompare(b.name);
+    // If user previously opted into Piper and assets are cached, initialize quietly in background
+    if (ttsManager.getPreferredEngineId() === "piper") {
+      piperEngine.checkCached().then((cached) => {
+        if (cached) {
+          piperEngine.prepare((info) => renderPiperProgress(info)).then(
+            () => updatePiperUI(),
+            () => updatePiperUI()
+          );
+        }
+        updatePiperUI();
       });
+    }
+  }
 
-      el.voiceSelect.innerHTML = zhVoices
-        .map((v) => `<option value="${escapeAttr(v.voiceURI)}">${escapeHtml(v.name)} (${escapeHtml(v.lang)})</option>`)
-        .join("");
+  function renderPiperProgress(info) {
+    if (!info) return;
+    el.piperStatusText.textContent = info.message || "";
+    if (typeof info.progress === "number" && info.progress >= 0 && info.progress < 100) {
+      el.piperProgressWrap.classList.remove("hidden");
+      el.piperProgressBar.style.width = `${Math.round(info.progress)}%`;
+    } else {
+      el.piperProgressWrap.classList.add("hidden");
+    }
+  }
 
-      const existing = zhVoices.find((v) => v.voiceURI === state.selectedVoiceURI);
-      if (existing) {
-        el.voiceSelect.value = existing.voiceURI;
-      } else {
-        state.selectedVoiceURI = zhVoices[0].voiceURI;
-        el.voiceSelect.value = zhVoices[0].voiceURI;
-      }
-    };
+  async function updatePiperUI() {
+    const preferredIsPiper = ttsManager.getPreferredEngineId() === "piper";
+    el.piperToggle.checked = preferredIsPiper;
 
-    load();
-    window.speechSynthesis.onvoiceschanged = load;
+    const status = await piperEngine.getStatus();
+    el.piperToggle.disabled = status.state === "unsupported";
+
+    el.piperStatusBadge.className = "badge";
+    if (status.state === "ready" && preferredIsPiper) {
+      el.piperStatusBadge.classList.add("badge-new");
+      el.piperStatusBadge.textContent = "Ready";
+    } else if (status.state === "downloading" || status.state === "loading") {
+      el.piperStatusBadge.classList.add("badge-move");
+      el.piperStatusBadge.textContent = "Loading…";
+    } else if (status.state === "error") {
+      el.piperStatusBadge.classList.add("badge-level");
+      el.piperStatusBadge.textContent = "Fallback";
+    } else if (status.state === "unsupported") {
+      el.piperStatusBadge.classList.add("badge-pos");
+      el.piperStatusBadge.textContent = "N/A";
+    } else {
+      el.piperStatusBadge.classList.add("badge-pos");
+      el.piperStatusBadge.textContent = preferredIsPiper ? "Pending" : "Off";
+    }
+
+    if (preferredIsPiper) {
+      el.piperStatusText.textContent = status.message || "Preparing Piper TTS…";
+    } else if (status.cached) {
+      el.piperStatusText.textContent = "Off — Piper assets still cached locally (ready to purge or re-enable).";
+    } else {
+      el.piperStatusText.textContent = "Off by default — built-in browser TTS active.";
+    }
+
+    if (status.state === "downloading" || status.state === "loading") {
+      el.piperProgressWrap.classList.remove("hidden");
+      el.piperProgressBar.style.width = `${Math.round(status.progress || 0)}%`;
+      el.piperDownloadBtn.classList.add("hidden");
+    } else {
+      el.piperProgressWrap.classList.add("hidden");
+      const showDownload = preferredIsPiper && status.state !== "ready" && status.state !== "unsupported";
+      el.piperDownloadBtn.classList.toggle("hidden", !showDownload);
+    }
+
+    el.piperPurgeBtn.classList.toggle("hidden", !status.cached && status.state !== "ready");
+  }
+
+  async function enablePiperTTS() {
+    ttsManager.setPreferredEngineId("piper");
+    localStorage.setItem(STORAGE_KEYS.ttsEngine, "piper");
+    el.piperToggle.checked = true;
+    await updatePiperUI();
+
+    try {
+      await piperEngine.prepare((info) => {
+        renderPiperProgress(info);
+        el.piperStatusBadge.className = "badge badge-move";
+        el.piperStatusBadge.textContent = "Loading…";
+      });
+      showToast("Piper TTS (huayan-medium) is ready offline!");
+    } catch (err) {
+      showToast("Piper unavailable — falling back to browser TTS.");
+    } finally {
+      await updatePiperUI();
+    }
+  }
+
+  async function disablePiperTTS() {
+    ttsManager.setPreferredEngineId("browser");
+    localStorage.setItem(STORAGE_KEYS.ttsEngine, "browser");
+    el.piperToggle.checked = false;
+    await updatePiperUI();
+    showToast("Switched to built-in browser TTS.");
+  }
+
+  async function purgePiperAssets() {
+    const ok = window.confirm("Delete downloaded Piper TTS model and WASM assets from this browser?");
+    if (!ok) return;
+    await piperEngine.purge();
+    if (ttsManager.getPreferredEngineId() === "piper") {
+      ttsManager.setPreferredEngineId("browser");
+      localStorage.setItem(STORAGE_KEYS.ttsEngine, "browser");
+    }
+    await updatePiperUI();
+    showToast("Piper TTS assets purged.");
   }
 
   function speakText(text, rate, triggerBtn) {
     if (!text) return;
-    if (!("speechSynthesis" in window)) {
-      showToast("Speech playback is not supported in this browser.");
-      return;
-    }
-
-    window.speechSynthesis.cancel();
     clearActiveSpeakBtn();
-
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = "zh-CN";
-    utterance.rate = rate || state.speechRate || 0.95;
-
-    const chosen = state.voices.find((v) => v.voiceURI === state.selectedVoiceURI) || state.voices[0];
-    if (chosen) {
-      utterance.voice = chosen;
-      utterance.lang = chosen.lang;
-    }
 
     if (triggerBtn) {
       state.activeSpeakBtn = triggerBtn;
@@ -701,15 +799,18 @@
       el.listenWave.classList.add("playing");
     }
 
-    utterance.onend = () => clearActiveSpeakBtn();
-    utterance.onerror = (ev) => {
-      clearActiveSpeakBtn();
-      if (ev.error !== "interrupted" && ev.error !== "canceled") {
+    ttsManager.speak(text, {
+      rate: rate || state.speechRate || 0.95,
+      lang: "zh-CN",
+      voiceURI: state.selectedVoiceURI,
+      onEnd: () => clearActiveSpeakBtn(),
+      onError: () => {
+        clearActiveSpeakBtn();
         showToast("Could not play audio. Check that a Chinese voice is installed.");
       }
-    };
-
-    window.speechSynthesis.speak(utterance);
+    }).catch(() => {
+      clearActiveSpeakBtn();
+    });
   }
 
   function clearActiveSpeakBtn() {
@@ -1070,7 +1171,7 @@
     el.listenStatsToggleLabel.textContent = state.listenShowingStats ? "Practice" : "Stats";
 
     if (state.listenShowingStats) {
-      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      ttsManager.stop();
       clearActiveSpeakBtn();
       renderListeningStats();
     }
@@ -1329,6 +1430,7 @@
     // Settings dialog
     const openSettings = () => {
       updateCacheStatusUI();
+      updatePiperUI();
       el.settingsDialog.showModal();
     };
     el.settingsBtn.addEventListener("click", openSettings);
@@ -1340,8 +1442,20 @@
 
     el.refreshCacheBtn.addEventListener("click", refreshOfflineCache);
 
+    el.piperToggle.addEventListener("change", () => {
+      if (el.piperToggle.checked) {
+        enablePiperTTS();
+      } else {
+        disablePiperTTS();
+      }
+    });
+
+    el.piperDownloadBtn.addEventListener("click", enablePiperTTS);
+    el.piperPurgeBtn.addEventListener("click", purgePiperAssets);
+
     el.voiceSelect.addEventListener("change", () => {
       state.selectedVoiceURI = el.voiceSelect.value;
+      browserEngine.setVoiceURI(state.selectedVoiceURI);
       localStorage.setItem(STORAGE_KEYS.voice, state.selectedVoiceURI);
     });
 
@@ -1443,13 +1557,13 @@
     // Listening practice modal events
     el.listenModeBtn.addEventListener("click", openListeningModal);
     el.listenCloseBtn.addEventListener("click", () => {
-      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      ttsManager.stop();
       clearActiveSpeakBtn();
       el.listenDialog.close();
     });
     el.listenDialog.addEventListener("click", (e) => {
       if (e.target === el.listenDialog) {
-        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+        ttsManager.stop();
         clearActiveSpeakBtn();
         el.listenDialog.close();
       }
