@@ -1,4 +1,4 @@
-const cacheName = 'mandarin-15a0824d8149ab51c6cf23b0097f4bf4';
+const cacheName = 'mandarin-7d6a8e137a6286d61d3d0951782e81a7';
 const appShellFiles = [
   './cards/card-style.css',
   './cards/cards-4000.png',
